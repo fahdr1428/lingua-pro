@@ -11,7 +11,11 @@ import { pickFunFact } from "../data/funFacts.js";
 import { HeroBackdrop } from "../ui/HeroBackdrop.jsx";
 import { masteryLevel, retrievability } from "../engine/srs.js";
 import { THEMES, resolveTheme } from "../ui/themes.js";
-import { VoiceSettings, DialectSettings } from "./VoiceSettings.jsx";
+// v120: the voice and dialect panels load with Settings, not in everyone's
+// first download (17KB of source, with the voice code they bring).
+const voicePanels = () => import("./VoiceSettings.jsx");
+const VoiceSettings = React.lazy(() => voicePanels().then((m) => ({ default: m.VoiceSettings })));
+const DialectSettings = React.lazy(() => voicePanels().then((m) => ({ default: m.DialectSettings })));
 import { ExerciseSettings } from "./ExerciseSettings.jsx";
 import { getCharacter, getGreeting } from "../data/characters.js";
 import { GuideMark, GuideSays } from "../ui/GuideMark.jsx";
@@ -1041,8 +1045,10 @@ export function Settings({ appState, setAppState, onResetAll, onNavigate, pack, 
 
         {/* v74 — the voice the learner actually hears, and their choice of it. */}
         <ExerciseSettings appState={appState} setAppState={setAppState} />
-        <DialectSettings langCode={pack?.code || appState.currentLanguage} profile={profile} mutateProfile={mutateProfile} />
-        <VoiceSettings appState={appState} setAppState={setAppState} langCode={pack?.code || appState.currentLanguage} />
+        <React.Suspense fallback={<div className="voice-panels-wait" aria-hidden="true" />}>
+          <DialectSettings langCode={pack?.code || appState.currentLanguage} profile={profile} mutateProfile={mutateProfile} />
+          <VoiceSettings appState={appState} setAppState={setAppState} langCode={pack?.code || appState.currentLanguage} />
+        </React.Suspense>
 
         {/* Theme picker */}
         <h3 className="eyebrow" style={{ marginTop: 24, marginBottom: 12 }}>Theme</h3>

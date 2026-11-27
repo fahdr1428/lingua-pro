@@ -13,6 +13,7 @@ import { recallHint } from "../engine/recall.js";
 import { afterAnswer } from "../engine/challenge.js";
 import { SPEAK_MODE, speakingLevel } from "../engine/speaking.js";
 import { sayNow, speakingSummary, crossedMilestone, milestoneLine, memoryLine } from "../engine/encourage.js";
+import { reviewForecast, forecastLine, guessLine } from "../engine/guideLines.js";
 import { dialectForm, acceptedForms, regionLabel } from "../data/dialects.js";
 import { explainAnswer } from "../engine/explain.js";
 import { getCharacter, getCelebration } from "../data/characters.js";
@@ -489,7 +490,11 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
     }
     // Pick a short, varied tutor reaction so the character feels present
     // during the lesson, not just at the end. Streak reaction if on a roll.
-    if (character?.reactions) {
+    // v120: a question on a word not taught yet is a guess — "Almost!" is the
+    // wrong thing to say to it. The guide says why guessing first helps.
+    if (exercise.pretest) {
+      setReaction(guessLine(!!result.correct));
+    } else if (character?.reactions) {
       const pool = result.correct
         ? (streakInLesson >= 2 && character.reactions.streak?.length
             ? character.reactions.streak
@@ -813,7 +818,20 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
           console.warn("second pass not recorded:", e);
         }
       }
-      setResultData({ correct: correctCount, total, xp: xpEarned, accuracy: Math.round(accuracy * 100), examVocabIds: params?.filter?.vocabIds || [], examSize: params?.sessionSize || 8, encourage, guided, after });
+      // v120 — when this lesson's words come back for review, read from the
+      // schedule the answers just wrote. The guide says it on the results.
+      let forecast = null;
+      try {
+        const ids = [];
+        for (const e of session.exercises) {
+          if (e.item?.id) ids.push(e.item.id);
+          for (const it of e.items || []) if (it?.id) ids.push(it.id);
+        }
+        forecast = reviewForecast(await engine.getProgress(), ids, Date.now());
+      } catch (e) {
+        console.warn("review forecast skipped:", e);
+      }
+      setResultData({ correct: correctCount, total, xp: xpEarned, accuracy: Math.round(accuracy * 100), examVocabIds: params?.filter?.vocabIds || [], examSize: params?.sessionSize || 8, encourage, guided, after, forecast });
       setDone(true);
       // v30: celebratory chime on lesson completion (if sound effects on)
       if (appState.soundEffects !== false) {
@@ -950,7 +968,8 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
         <Container style={{ paddingBottom: 120 }}>
           <React.Suspense fallback={<div style={{ padding: 40, textAlign: "center", color: "var(--text-dim)" }}>…</div>}>
             {exercise.type === "OBJECTIVES"
-              ? <ObjectivesCard ex={exercise} code={pack.code} onContinue={advance} />
+              ? <ObjectivesCard ex={exercise} code={pack.code} onContinue={advance}
+                  steps={session.exercises.length} firstEver={!(appState?.lessonsCompleted?.[pack.code] > 0)} />
               : <ExchangeCard ex={exercise} code={pack.code} onContinue={advance} />}
           </React.Suspense>
         </Container>
@@ -1961,9 +1980,10 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
                     key={`react-${idx}`}
                     code={pack.code}
                     size={40}
-                    mood={feedback === "correct" ? "happy" : "encourage"}
+                    // A guess that missed isn't a mistake: calm, not consoling.
+                    mood={feedback === "correct" ? "happy" : exercise.pretest ? "idle" : "encourage"}
                     testid="guide-reaction"
-                    className="guide-says-sm lesson-guide-react"
+                    className={`guide-says-sm lesson-guide-react${exercise.pretest ? " is-guess" : ""}`}
                   >
                     {reaction}
                   </GuideSays>
@@ -2313,7 +2333,7 @@ function Result({ data, pack, appState, setAppState, onNavigate, missedItems = [
         </div>
 
         {/* v119: the guide's word on how it went — pleased, or encouraging. */}
-        {guideLine && (
+        {(guideLine || (data.forecast && forecastLine(data.forecast))) && (
           <GuideSays
             code={pack.code}
             size={56}
@@ -2322,7 +2342,11 @@ function Result({ data, pack, appState, setAppState, onNavigate, missedItems = [
             className="results-guide"
           >
             <div className="guide-bubble-who">{getCharacter(pack.code)?.name}</div>
-            {guideLine}
+            {guideLine && <div>{guideLine}</div>}
+            {/* v120: and when to come back. */}
+            {data.forecast && forecastLine(data.forecast) && (
+              <div className="guide-bubble-next" data-testid="review-forecast">{forecastLine(data.forecast)}</div>
+            )}
           </GuideSays>
         )}
 

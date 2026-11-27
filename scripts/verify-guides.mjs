@@ -30,6 +30,8 @@ import { chromium } from "playwright";
 import { LANGUAGES } from "../src/data/registry.js";
 import { CHARACTERS, getCelebration } from "../src/data/characters.js";
 import { firstSentences } from "../src/ui/textShape.js";
+import { reviewForecast, forecastLine, guessLine, comebackLine } from "../src/engine/guideLines.js";
+import { loadCourse } from "../src/engine/guided.js";
 import { loadPack } from "./lib/inventory.mjs";
 
 const BASE = process.env.BASE || "http://localhost:4173";
@@ -186,7 +188,7 @@ console.log("\n=== the guide reacts in lessons ===");
     app: appSeed("ur", { metCharacters: ["ur"], sessionSize: 6 }),
     stack: [{ screen: "home" }, { screen: "lesson", params: { mode: "smart" } }],
   });
-  const seen = { happy: 0, encourage: 0 }, mismatched = [];
+  const seen = { happy: 0, encourage: 0 }, mismatched = [], guesses = { right: 0, missed: 0 }, badGuess = [];
   let answered = 0, results = false;
   for (let step = 0; step < 500; step++) {
     if (await page.locator("[data-testid=lesson-results]").count()) { results = true; break; }
@@ -197,8 +199,19 @@ console.log("\n=== the guide reacts in lessons ===");
       if (await react.count()) {
         const mood = await react.getAttribute("data-mood");
         const faceMood = await react.locator(".guide-avatar").getAttribute("data-mood");
-        if ((result === "correct") !== (mood === "happy") || faceMood !== mood) mismatched.push(`${result}→${mood}/${faceMood}`);
-        seen[mood] = (seen[mood] || 0) + 1;
+        const guess = /\bis-guess\b/.test((await react.getAttribute("class")) || "");
+        const said = (await react.locator(".guide-bubble").innerText()).trim();
+        const right = result === "correct";
+        if (guess) {
+          // v120: a question on a word not taught yet. A miss is spoken to
+          // calmly, with why guessing helps — not consoled as a mistake.
+          if (said !== guessLine(right) || mood !== (right ? "happy" : "idle") || faceMood !== mood) badGuess.push(`${result}→${mood}: "${said}"`);
+          guesses[right ? "right" : "missed"]++;
+        } else {
+          if (right !== (mood === "happy") || faceMood !== mood) mismatched.push(`${result}→${mood}/${faceMood}`);
+          if (said === guessLine(false) || said === guessLine(true)) mismatched.push(`guess line on a taught word: "${said}"`);
+          seen[mood] = (seen[mood] || 0) + 1;
+        }
       }
     }
     // Answer: right for the first few questions it can work out, wrong after.
@@ -237,6 +250,9 @@ console.log("\n=== the guide reacts in lessons ===");
     if (acted === "opt") answered++;
     await page.waitForTimeout(acted ? 260 : 600);
   }
+  expect(!badGuess.length && guesses.missed + guesses.right > 0,
+    `on a guess at a word not taught yet, the guide says why guessing helps (${guesses.missed} missed, ${guesses.right} right)`,
+    `guess reactions: ${JSON.stringify(guesses)} ${badGuess.slice(0, 3).join(" | ")}`);
   expect(!mismatched.length && seen.happy > 0 && seen.encourage > 0,
     `the guide's face matches every answer (${seen.happy} pleased, ${seen.encourage} encouraging)`,
     `reactions: ${JSON.stringify(seen)}; mismatched: ${mismatched.slice(0, 4).join(", ")}`);
@@ -249,7 +265,69 @@ console.log("\n=== the guide reacts in lessons ===");
     expect(line.includes(getCelebration("ur", tier)) && mood === want,
       `the results end with ${CHARACTERS.ur.name}'s own line, ${mood} after ${acc}%`,
       `results guide: "${line.replace(/\s+/g, " ")}" mood ${mood} (wanted ${want} for ${acc}%)`);
+    // v120 — and when to come back, read from the schedule the lesson wrote.
+    // A new learner: every scheduled card on the device is from this lesson.
+    const prog = await page.evaluate(() => JSON.parse(localStorage.getItem("lingua:progress") || "{}").ur || {});
+    const want2 = forecastLine(reviewForecast(prog, Object.keys(prog), Date.now()));
+    const said = await page.locator("[data-testid=review-forecast]").innerText().catch(() => null);
+    expect(want2 && said === want2, `…and says when the words come back: "${said}"`, `forecast on results: "${said}", the schedule says "${want2}"`);
   } else fail(`the lesson never reached its results — stopped at "${(await page.evaluate(() => document.getElementById("main")?.innerText || "")).replace(/\s+/g, " ").slice(0, 140)}"`);
+  if (errors.length) fail(`page errors: ${errors.slice(0, 2).join(" | ")}`);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------------------
+console.log("\n=== the guide opens a lesson ===");
+{
+  const course = await loadCourse(loadPack("ur"));
+  const l1 = course.modules[0].lessons[0];
+  const pack = loadPack("ur");
+  const first = pack.vocab.find((v) => v.id === l1.items[0]).translation.split(/[,;/(]/)[0].trim();
+  for (const [label, done] of [["a first lesson", 0], ["a later lesson", 2]]) {
+    const { ctx, page, errors } = await open(browser, {
+      app: appSeed("ur", { metCharacters: ["ur"], lessonsCompleted: { ur: done } }),
+      stack: [{ screen: "home" }, { screen: "lesson", params: { mode: "guided", filter: { lesson: l1.id } } }],
+    });
+    await page.waitForTimeout(800);
+    const t = (await page.locator("[data-testid=lesson-opening]").innerText().catch(() => "")).replace(/\s+/g, " ");
+    const ok1 = t.includes(`“${first}”`) && /in about \d+ minutes\./.test(t) && (done === 0) === /first lesson/i.test(t);
+    expect(ok1, `${label}: ${CHARACTERS.ur.name} opens it — "${t.slice(0, 110)}"`, `${label}: the opening says "${t}"`);
+    const start = await page.locator("[data-testid=guided-start]").count();
+    expect(start === 1, "…and the lesson still starts from the same card", "the opening card lost its Start button");
+    if (errors.length) fail(`page errors: ${errors.slice(0, 2).join(" | ")}`);
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
+console.log("\n=== welcome back ===");
+{
+  const fiveDays = new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10);
+  const { ctx, page, errors } = await open(browser, { app: appSeed("ur", { metCharacters: ["ur"], lessonsCompleted: { ur: 2 }, lastStudyDate: fiveDays, streak: 0 }) });
+  await page.waitForTimeout(4200);
+  const bubble = (await page.locator("[data-testid=home-guide] .guide-bubble").innerText().catch(() => "")).replace(/\s+/g, " ");
+  const body = await page.evaluate(() => document.body.innerText);
+  expect(bubble.includes(comebackLine(5)), "after five days away, the guide says welcome back, and why a short session is enough", `the greeting says "${bubble}"`);
+  expect(!/A two-minute session is enough today/.test(body), "…instead of a separate banner saying the same", "the old comeback banner is still there");
+  // The name question sits with the greeting, not on top of the lesson card.
+  const gap = await page.evaluate(() => {
+    const a = document.querySelector("[data-testid=name-capture]")?.getBoundingClientRect();
+    const b = document.querySelector(".hero-premium")?.getBoundingClientRect();
+    return a && b ? Math.round(b.top - a.bottom) : null;
+  });
+  expect(gap === null || gap >= 8, `the name question has room below it (${gap}px)`, `the name question touches the lesson card (${gap}px)`);
+  if (errors.length) fail(`page errors: ${errors.slice(0, 2).join(" | ")}`);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------------------
+console.log("\n=== Settings still has the voice panels ===");
+{
+  // v120: they load with Settings now, not with the app.
+  const { ctx, page, errors } = await open(browser, { app: appSeed("ur", { metCharacters: ["ur"] }), stack: [{ screen: "home" }, { screen: "settings" }] });
+  await page.waitForTimeout(1500);
+  const t = await page.evaluate(() => document.body.innerText);
+  expect(/The voice that talks to you/i.test(t) && /Which Urdu/i.test(t), "the voice and dialect panels are there", "Settings is missing the voice or dialect panel");
   if (errors.length) fail(`page errors: ${errors.slice(0, 2).join(" | ")}`);
   await ctx.close();
 }

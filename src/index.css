@@ -2856,3 +2856,5 @@ html:active-view-transition-type(back)::view-transition-new(screen) { z-index: 1
 /* v119: the guide on each language card, and asking the first questions */
 .lang-guide { display: flex; align-items: center; gap: 7px; margin-top: 9px; font-size: 12px; font-weight: 600; color: var(--text-mute); }
 .start-guide { margin-bottom: 18px; }
+.guide-bubble-next { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 13.5px; line-height: 1.5; color: var(--text-dim); }
+.voice-panels-wait { min-height: 120px; }

@@ -15,6 +15,9 @@ import { Button, Icon } from "../ui/primitives.jsx";
 import { LANGUAGES, isNonLatinScript, scriptFont } from "../data/registry.js";
 import { speak, hasVoiceFor } from "../audio/tts.js";
 import { PHASES } from "../engine/guided.js";
+import { GuideSays } from "../ui/GuideMark.jsx";
+import { openingLine } from "../engine/guideLines.js";
+import { getCharacter } from "../data/characters.js";
 import "./guided.css";
 
 export const OBJECTIVE_LABEL = {
@@ -75,13 +78,26 @@ export function PhaseStrip({ phases = [], current }) {
 }
 
 /** Phase 2 — what this lesson is for. */
-export function ObjectivesCard({ ex, code, onContinue }) {
+export function ObjectivesCard({ ex, code, onContinue, steps = 0, firstEver = false }) {
+  const guide = getCharacter(code);
+  // v120: the guide opens the lesson — what it teaches, by meaning, and how
+  // long it takes — before the formal list of what you'll be able to do.
+  const opening = openingLine({
+    kind: ex.lesson.kind, meanings: ex.meanings || [], newWords: ex.newWords || 0,
+    outcome: ex.outcome || "", warmup: ex.warmup || 0, steps, firstEver,
+  });
   return (
     <div className="g-card" data-testid="guided-objectives">
       <div className="g-eyebrow">
         Module {ex.module.index + 1} · {ex.module.title}
       </div>
       <h2 className="g-title">{ex.lesson.title}</h2>
+      {guide && (
+        <GuideSays code={code} size={48} mood="happy" testid="lesson-opening" className="g-opening">
+          <div className="guide-bubble-who">{guide.name}</div>
+          {opening}
+        </GuideSays>
+      )}
       <p className="g-lead">By the end of this lesson you'll be able to:</p>
       <ul className="g-objectives">
         {ex.objectives.map((o) => (

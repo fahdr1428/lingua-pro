@@ -19,6 +19,7 @@ import { CHARACTERS } from "../src/data/characters.js";
 import { GUIDE_LOOKS, HAIR_STYLES, COVER_KINDS, NECKS, BEARDS, GLASSES, EARRINGS, BROWS } from "../src/data/guideLooks.js";
 import { splitSkill, firstSentences } from "../src/ui/textShape.js";
 import { PATTERN_SKILLS } from "../src/data/contentIndex.js";
+import { openingLine, lessonMinutes, reviewForecast, forecastLine, guessLine, comebackLine } from "../src/engine/guideLines.js";
 
 let checks = 0;
 const problems = [];
@@ -97,6 +98,48 @@ for (const [code, skills] of Object.entries(PATTERN_SKILLS)) {
     check(!r.note || !/\b[A-Z]{3,}\b/.test(r.note.replace(/\b(OK|TV)\b/g, "")), `${code}: note still shouts: "${r.note}"`);
   }
 }
+
+// --- v120: what the guide says at the moments that shape study ---------------
+const M8 = ["yes", "no", "hello", "thank you", "please", "sorry", "goodbye", "welcome"];
+const o1 = openingLine({ kind: "words", meanings: M8, newWords: 8, steps: 24, firstEver: true });
+check(o1 === "Your first lesson — welcome. Today: “yes”, “no”, “hello” and 5 more, in about 8 minutes.", `opening (first lesson): "${o1}"`);
+check((o1.match(/\band\b/g) || []).length === 1, `opening says "and" twice: "${o1}"`);
+const o2 = openingLine({ kind: "words", meanings: ["water", "tea"], newWords: 1, steps: 12, warmup: 3 });
+check(o2 === "First, 3 words from before, to bring them back. Today: “water” and “tea” (1 new to you), in about 4 minutes.", `opening (warm-up): "${o2}"`);
+const o3 = openingLine({ kind: "words", meanings: ["water"], newWords: 1, steps: 6, warmup: 1 });
+check(o3 === "First, one word from before, to bring it back. Today: “water”, in about 2 minutes.", `opening (singular): "${o3}"`);
+const o4 = openingLine({ kind: "task", outcome: "Greet someone and answer back", steps: 12 });
+check(o4 === "Today you put the words to work: greet someone and answer back, in about 4 minutes.", `opening (task): "${o4}"`);
+check(!/first lesson/i.test(o2 + o4), "a lesson that isn't the first says it is");
+check(!/new to you/.test(o1), "every word new, yet the opening counts which are new");
+check(lessonMinutes(0) === 2 && lessonMinutes(30) === 10, `lessonMinutes: ${lessonMinutes(0)}, ${lessonMinutes(30)}`);
+
+// The forecast reads the schedule: by local day, practised words only, once each.
+{
+  const noon = new Date(); noon.setHours(12, 0, 0, 0);
+  const now = noon.getTime(), H = 3600000;
+  const card = (at, reps = 1) => ({ reps, nextReview: at });
+  const prog = {
+    a: card(now + 10 * 60000),          // later today
+    b: card(now + 11.9 * H),            // 23:54 today
+    c: card(now + 12.5 * H),            // 00:30 tomorrow
+    d: card(now + 35 * H),              // 23:00 tomorrow
+    e: card(now + 37 * H),              // the day after
+    f: card(now + 5 * 24 * H),          // in five days
+    g: card(now + 2 * H, 0),            // never practised: not counted
+    h: { reps: 2 },                     // no schedule: not counted
+  };
+  const f = reviewForecast(prog, ["a", "b", "c", "d", "e", "f", "g", "h", "a", "zz"], now);
+  check(f.today === 2 && f.tomorrow === 2 && f.later === 2, `forecast buckets: ${JSON.stringify(f)}`);
+  check(f.laterDays === 2, `forecast: soonest later review in ${f.laterDays} days, expected 2`);
+  check(forecastLine(f) === "2 of this lesson's words come back for review later today, and 2 tomorrow. A review just as a word starts to fade is what makes it stay.", `forecast line: "${forecastLine(f)}"`);
+  check(forecastLine({ today: 1 }) === "One of this lesson's words comes back for review later today. A review just as a word starts to fade is what makes it stay.", `forecast (one): "${forecastLine({ today: 1 })}"`);
+  check(/^5 of this lesson's words come back for review tomorrow — see you then\./.test(forecastLine({ tomorrow: 5 })), `forecast (tomorrow): "${forecastLine({ tomorrow: 5 })}"`);
+  check(/in about 4 days/.test(forecastLine({ later: 3, laterDays: 4 })), `forecast (later): "${forecastLine({ later: 3, laterDays: 4 })}"`);
+  check(forecastLine({}) === null && forecastLine(reviewForecast({}, ["a"], now)) === null, "a forecast with nothing scheduled still says something");
+}
+check(guessLine(false) !== guessLine(true) && !/almost|not quite|wrong/i.test(guessLine(false)), `a missed guess is spoken to as a mistake: "${guessLine(false)}"`);
+check(/5 days/.test(comebackLine(5)) && /a while/.test(comebackLine(9)) && !/streak/i.test(comebackLine(3)), `comeback: "${comebackLine(5)}" / "${comebackLine(9)}"`);
 
 console.log(`test-guides: ${checks} checks`);
 if (problems.length) {

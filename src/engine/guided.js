@@ -20,7 +20,7 @@
 // Lazy-loaded: the first download doesn't carry it.
 // =============================================================================
 
-import { buildCourse, findLesson, OBJECTIVE, wordsUsedIn } from "./curriculum.js";
+import { buildCourse, findLesson, OBJECTIVE, wordsUsedIn, firstSense } from "./curriculum.js";
 import { buildOfType, buildPairs, sentenceTiles, EXERCISE } from "./generator.js";
 import { canRecall } from "./recall.js";
 import { retrievability } from "./srs.js";
@@ -185,6 +185,12 @@ export async function buildGuidedSession(pack, lessonId, { progress = {}, attemp
     objectives: lesson.objectives.map((o) => ({ id: o.id, type: o.type, text: o.text })),
     situation,
     status: course.status,
+    // v120 — what the guide says to open the lesson (guideLines.openingLine):
+    // the words by meaning, how many are new, the warm-up, the task's goal.
+    meanings: isTask ? [] : items.map((v) => firstSense(v.translation)).filter(Boolean),
+    newWords: isTask ? 0 : items.filter((v) => !((progress[v.id]?.reps || 0) > 0)).length,
+    warmup: earlier.length,
+    outcome: isTask ? (exchange?.outcome || "") : "",
   }, "intro");
 
   // 3 TEACHING

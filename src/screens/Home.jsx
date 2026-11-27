@@ -26,6 +26,7 @@ import { reachedOf } from "../data/journeyChapters.js";
 import { getCharacter } from "../data/characters.js";
 import { GuideSays, useGuideVoice } from "../ui/GuideMark.jsx";
 import { splitSkill, firstSentences } from "../ui/textShape.js";
+import { comebackLine } from "../engine/guideLines.js";
 import { JourneyMap } from "./JourneyMap.jsx";
 
 // Zaban — the course panel (structure, skills, focus) loads after Home paints.
@@ -164,7 +165,10 @@ function adaptCopy(plan, sig) {
     p.title = sig.due > 0
       ? `Quick comeback — bring back ${sig.due} words`
       : "Quick comeback session";
-    p.sub = `It's been ${sig.daysIdle} day${sig.daysIdle === 1 ? "" : "s"} — a short one is all it takes to pick the thread back up.`;
+    // v120: the guide's greeting says how long it's been; this says what to do.
+    p.sub = p.kind === "review"
+      ? "The words that faded first — two minutes, and you're back where you were."
+      : "A short one picks the thread back up.";
     p.mins = Math.min(p.mins || 3, 2);
   } else if (p.kind === "review" && sig.struggling) {
     p.eyebrow = "Shore up";
@@ -555,6 +559,8 @@ export function Home({ engine, pack, stats, appState, setAppState, onNavigate, o
   const weakWord = weakList.length ? weakList[0].word : null;
   const line = character && !hasMet
     ? firstSentences(character.intro)
+    : signals.isComeback
+    ? comebackLine(signals.daysIdle)
     : coachLine({
         langName: lang.name,
         due: stats.due || 0,
@@ -659,16 +665,9 @@ export function Home({ engine, pack, stats, appState, setAppState, onNavigate, o
         )}
 
         {/* ===== 2 · UP NEXT — the one action ===== */}
-        {/* v65: comeback nudge — only when genuinely away 2+ days, warm not guilt-trippy */}
-        {signals.isComeback && (
-          <div style={{
-            background: "var(--primary-soft)", border: "1px solid var(--primary)",
-            borderRadius: 14, padding: "12px 16px", marginBottom: 14,
-            fontSize: 13, color: "var(--primary-dark)", fontWeight: 700,
-          }}>
-            Good to see you back{signals.streak > 0 ? "" : " — streaks restart easily"}. A two-minute session is enough today.
-          </div>
-        )}
+        {/* v120: the comeback nudge (v65) was a banner of its own, saying what
+            the hero card said underneath it. The guide says it now, in the
+            greeting (guideLines.comebackLine). */}
 
         {smartAction && (
           <div className="hero-premium">
@@ -1085,8 +1084,8 @@ function Typewriter({ text, style, onStart, onDone }) {
 function NameCapture({ onSave }) {
   const [name, setName] = useState("");
   return (
-    <div style={{
-      display: "flex", gap: 8, alignItems: "center", marginTop: 16,
+    <div data-testid="name-capture" style={{
+      display: "flex", gap: 8, alignItems: "center", marginTop: 4, marginBottom: 16,
       background: "var(--surface)", border: "1px solid var(--border)",
       borderRadius: 999, padding: "5px 6px 5px 16px", maxWidth: 380,
     }}>
