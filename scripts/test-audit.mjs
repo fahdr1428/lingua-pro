@@ -187,7 +187,7 @@ check(picker.indexOf("vi") > picker.indexOf("pa") && picker.indexOf("yo") > pick
 // Offline, the probe used to answer configured:false and keep that for the
 // page load: Speak then said the AI "isn't switched on", and coming back
 // online didn't change it.
-for (const [name, mod, fn] of [["coach", "../src/ai/coach.js", "probeCoach"], ["decode", "../src/ai/decode.js", "probeDecode"]]) {
+for (const [name, mod, fn] of [["coach", "../src/ai/aiStatus.js", "probeCoach"], ["decode", "../src/ai/decode.js", "probeDecode"]]) {
   const realFetch = globalThis.fetch;
   let calls = 0;
   let reply = () => Promise.reject(new TypeError("Failed to fetch"));

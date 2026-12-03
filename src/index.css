@@ -2858,3 +2858,21 @@ html:active-view-transition-type(back)::view-transition-new(screen) { z-index: 1
 .start-guide { margin-bottom: 18px; }
 .guide-bubble-next { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 13.5px; line-height: 1.5; color: var(--text-dim); }
 .voice-panels-wait { min-height: 120px; }
+
+/* v121 — the welcome screen: the pitch, and a way in for a new phone */
+.welcome-pitch { font-family: "Fraunces", Georgia, serif; font-size: clamp(26px, 7vw, 34px); line-height: 1.15; font-weight: 600; color: var(--ink); margin: 4px auto 12px; max-width: 420px; text-wrap: balance; }
+.welcome-restore { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--text-dim); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.welcome-restore input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.welcome-restore:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.welcome-restore-card { text-align: left; max-width: 400px; margin: 18px auto 0; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius-lg); padding: 16px; }
+/* v121 — the daily goal, asked after the first lesson */
+.goal-ask { text-align: left; margin: 0 auto 22px; max-width: 440px; }
+.goal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.goal-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; min-height: 64px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: border-color 160ms ease, transform 160ms ease; }
+.goal-opt:active { transform: scale(0.97); }
+.goal-opt-on { border-color: var(--ink); background: var(--primary-soft); }
+.goal-opt-mins { font-weight: 800; font-size: 15px; }
+.goal-opt-label { font-size: 12px; color: var(--text-dim); }
+.goal-opt-xp { font-size: 11px; color: var(--text-mute); }
+.goal-ask-done { font-size: 13.5px; color: var(--text-dim); margin-top: 10px; }
+.home-strip-one { grid-template-columns: 1fr; }

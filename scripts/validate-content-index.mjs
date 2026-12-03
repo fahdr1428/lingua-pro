@@ -62,6 +62,10 @@ const HEAVY = {
   "src/engine/curriculum.js": "the curriculum builder",
   "src/engine/guided.js": "the structured lesson builder",
   "src/engine/skills.js": "the skill profile",
+  // v121 — the "Why?" card's explanations and the results screen's fun facts
+  // load with a lesson; nothing on the first screen uses them.
+  "src/engine/explain.js": "the answer explanations",
+  "src/data/funFacts.js": "the fun facts",
 };
 
 function resolveSpec(from, spec) {

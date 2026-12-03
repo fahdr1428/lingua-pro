@@ -828,9 +828,10 @@ async function runDataRights() {
   check("the export says where the data lived", /local storage/i.test(payload.note || ""));
 
   // Turning the AI off must be possible after having said yes.
-  const aiToggle = page.locator('input[aria-label="AI conversation features"]');
-  check("the AI can be switched off after consent", await aiToggle.isChecked());
-  await aiToggle.uncheck();
+  // v121: a switch (role="switch"), shown while the AI is on.
+  const aiToggle = page.locator('[role=switch][aria-label="AI conversation features"]');
+  check("the AI can be switched off after consent", (await aiToggle.getAttribute("aria-checked")) === "true");
+  await aiToggle.click();
   await page.waitForTimeout(400);
   const off = await page.evaluate(() => JSON.parse(localStorage.getItem("lingua:app") || "{}"));
   check("withdrawing consent is recorded", off.aiConsent?.accepted === false, JSON.stringify(off.aiConsent));

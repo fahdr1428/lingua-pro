@@ -24,7 +24,7 @@ import { focusReason, SKILL_LABEL } from "../engine/skills.js";
 import { OBJECTIVE_LABEL } from "./GuidedParts.jsx";
 import "./course.css";
 
-export function CourseScreen({ engine, pack, appState, stats, onNavigate }) {
+export function CourseScreen({ engine, pack, appState, stats, onNavigate, aiReady = null }) {
   const lang = LANGUAGES[pack.code] || {};
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(() => new Set());
@@ -46,8 +46,9 @@ export function CourseScreen({ engine, pack, appState, stats, onNavigate }) {
   const script = profile ? SCRIPTS[profile.script] : null;
   const toggle = (id) => setOpen((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const focus = skills?.profile?.focus;
-  const action = useMemo(() => (focus ? skillAction(focus, pack.code, skills?.drills) : null), [focus, pack.code, skills?.drills]);
-  const actions = skills ? skillActions(pack.code, skills.drills, stats?.learned || 0) : null;
+  const aiOff = aiReady === false;
+  const action = useMemo(() => (focus ? skillAction(focus, pack.code, skills?.drills, { aiOff }) : null), [focus, pack.code, skills?.drills, aiOff]);
+  const actions = skills ? skillActions(pack.code, skills.drills, stats?.learned || 0, { aiOff }) : null;
 
   if (!data) return <Container><div className="zc-note" style={{ padding: 40, textAlign: "center" }}>Loading the course…</div></Container>;
   if (data.failed) return <Container><div className="zc-note" style={{ padding: 40 }}>The course couldn't be built just now. Your lessons on Home still work.</div></Container>;

@@ -17,7 +17,7 @@
 import { canRecall, gradeRecall } from "./recall.js";
 import { sameMeaning } from "./games.js";
 import { SPEAK_MODE } from "./speaking.js";
-import { NO_SPACE, segment, lemmaSet } from "./segment.js";
+import { NO_SPACE, segment, lemmaSet, coverSentence, romaniseTiles, gapSentence } from "./segment.js";
 
 export const EXERCISE = {
   INTRODUCE_BATCH: "introduce_batch", // show all new words as flashcards FIRST
@@ -82,6 +82,14 @@ export function generateLesson(queue, pool, progress = {}, langCode = null, conj
   if (!Array.isArray(pool)) pool = [];
   DISABLED = disabled instanceof Set ? disabled : (Array.isArray(disabled) ? new Set(disabled) : null);
   usePool(pool);
+  // v121: the words this learner has been taught — practised before, or in
+  // this lesson — are the only words a sentence exercise may use.
+  if (langCode) {
+    const inLesson = new Set(queue.map((q) => q?.id));
+    useKnown(pool.filter((v) => v && (inLesson.has(v.id) || (progress[v.id]?.reps || 0) > 0)), langCode);
+  } else {
+    useKnown(null);
+  }
   const exercises = [];
 
   // v44 CHAPTER EXAM — a gated, 3-round exam (easy → medium → hard). Each word
@@ -106,11 +114,7 @@ export function generateLesson(queue, pool, progress = {}, langCode = null, conj
         let type = round.type;
         if (type === "MIXED_HARD") {
           // Alternate listening and fill-the-blank; fall back if no sentence.
-          const hasSentence = (item.examples || []).some((ex) => {
-            const w = tilesOf(ex?.native, item).length;
-            return w >= 2;
-          });
-          if (i % 2 === 0 && hasSentence) type = EXERCISE.COMPLETE_SENTENCE;
+          if (i % 2 === 0 && hasGapSentence(item)) type = EXERCISE.COMPLETE_SENTENCE;
           else type = EXERCISE.LISTEN_PICK;
         }
         let ex = buildExerciseOfType(item, type, pool, card, 0, progress);
@@ -145,13 +149,7 @@ export function generateLesson(queue, pool, progress = {}, langCode = null, conj
       // Rotate the type by position so methods are evenly spread.
       let type = examTypes[i % examTypes.length];
       // COMPLETE_SENTENCE needs a sentence; if absent, fall back to PICK_WORD.
-      if (type === EXERCISE.COMPLETE_SENTENCE) {
-        const hasSentence = (item.examples || []).some((ex) => {
-          const w = tilesOf(ex?.native, item).length;
-          return w >= 2;
-        });
-        if (!hasSentence) type = EXERCISE.PICK_WORD;
-      }
+      if (type === EXERCISE.COMPLETE_SENTENCE && !hasGapSentence(item)) type = EXERCISE.PICK_WORD;
       let ex = buildExerciseOfType(item, type, pool, card, 0, progress);
       // buildExerciseOfType can fall back internally; guarantee we always get
       // something testable by defaulting to PICK_WORD if it returned null.
@@ -453,12 +451,74 @@ function codeOf(item) {
   const m = String(item?.id || "").match(/^([a-z]{2,3})_\d/);
   return m ? m[1] : null;
 }
+// v121 — WORDS TAUGHT SO FAR (segment.coverSentence). Set per lesson by
+// generateLesson and by the structured-lesson builder (guided.js). While set,
+// a sentence is only used if every part of it is a word the learner has been
+// taught — the word being practised counts — and its tiles are those words,
+// whole phrases kept whole. Tagged with its language, so a list left over from
+// another language's lesson never applies.
+let KNOWN = null, KNOWN_CODE = null;
+export function useKnown(items, code) {
+  KNOWN = Array.isArray(items) && code ? items : null;
+  KNOWN_CODE = KNOWN ? code : null;
+}
+/** Is this word one the learner has been taught (or is there no list in force)? */
+export function isKnownWord(item) {
+  if (!KNOWN || codeOf(item) !== KNOWN_CODE) return true;
+  return KNOWN.some((k) => k.id === item?.id);
+}
+function coverOf(native, item) {
+  if (!KNOWN || codeOf(item) !== KNOWN_CODE) return undefined;   // no list in force
+  const known = KNOWN.some((k) => k.id === item?.id) ? KNOWN : [...KNOWN, item];
+  return coverSentence(native, known, KNOWN_CODE);
+}
+/**
+ * Romanisation for each tile of a covered sentence (and any extra tiles): the
+ * taught word's own where the tile IS that word, the sentence's own where the
+ * tile is an inflected form of it (segment.romaniseTiles). Never a guess.
+ */
+function tileTranslitOf(ex, item, extra = []) {
+  const c = coverOf(ex?.native, item);
+  if (!c) return null;
+  const out = romaniseTiles(c.map((p) => p.text), {
+    native: ex.native, translit: ex.translit || "", code: KNOWN_CODE,
+    vocab: c.map((p) => p.item), prefer: "lemma",
+  });
+  for (const d of extra) if (d?.lemma && d.translit) out[d.lemma] = d.translit;
+  return out;
+}
+/** Distractor tiles: other taught words, when a list is in force. */
+function knownDistractors(item, exclude, n) {
+  if (!KNOWN || codeOf(item) !== KNOWN_CODE) return null;
+  const pool = KNOWN.filter((k) => k.id !== item.id && k.lemma && !exclude.includes(k.lemma));
+  return shuffle(pool).slice(0, n);
+}
+
 function tilesOf(native, item) {
   const text = String(native || "");
   const code = codeOf(item);
+  const covered = coverOf(text, item);
+  if (covered !== undefined) return covered ? covered.map((c) => c.text) : [];
   if (!NO_SPACE.has(code)) return text.split(/\s+/).filter(Boolean);
   if (!LEMMAS) LEMMAS = lemmaSet(LEMMA_POOL || []);
   return segment(text, code, LEMMAS) || (text ? [text] : []);
+}
+/**
+ * v121: can this word be blanked out of one of its sentences (fill the gap)?
+ * Only the word has to be a word there (segment.gapSentence) — the rest is
+ * context, shown with its meaning, so it needn't be taught yet. The gates
+ * below used to ask tilesOf, which with a taught-words list in force answers
+ * "no sentence" for most words, and fill-the-gap all but vanished from
+ * lessons (161 → 22 in test-challenge's lessons), replaced by from-memory
+ * questions a struggling learner mostly gets wrong.
+ */
+function hasGapSentence(item) {
+  const code = codeOf(item);
+  return (item?.examples || []).some((ex) => {
+    const n = String(ex?.native || "");
+    if (!n || !gapSentence(n, ex.translit, item.lemma, code)) return false;
+    return NO_SPACE.has(code) ? [...n.replace(/\s/g, "")].length > [...String(item.lemma)].length : n.trim().split(/\s+/).length >= 2;
+  });
 }
 /** Wrong tiles for a word bank: another word's sentence, split the same way. */
 function distractorTiles(d) {
@@ -486,6 +546,20 @@ function buildExerciseOfType(item, type, pool, card, _depth = 0, progress = {}) 
   const byWord = pickDistractors(item, pool, NUM_DISTRACTORS, (p) => p.lemma);
   const distractors = byMeaning.length ? byMeaning : byWord;
 
+  // v121 — no sentence to arrange can be made from taught words yet: meet the
+  // word in a sentence instead (fill the gap: the sentence and its meaning
+  // shown, the choices taught words) before falling back to a word question.
+  // That fallback was often a from-memory one — harder than the arranging it
+  // replaced, and enough to push a struggling learner below 60% right
+  // (test-challenge).
+  const sentenceFallback = (reps) => {
+    if (KNOWN && codeOf(item) === KNOWN_CODE && allowed(EXERCISE.COMPLETE_SENTENCE) && _depth < 2) {
+      const gap = buildExerciseOfType(item, EXERCISE.COMPLETE_SENTENCE, pool, card, _depth + 1, progress);
+      if (gap?.type === EXERCISE.COMPLETE_SENTENCE) return gap;
+    }
+    return buildExercise(item, pool, { ...card, reps }, _depth + 1, progress);
+  };
+
   // Safe fallback: if recursion gets too deep, always return a simple pick_meaning
   const safeFallback = () => ({
     type: EXERCISE.PICK_MEANING,
@@ -511,8 +585,12 @@ function buildExerciseOfType(item, type, pool, card, _depth = 0, progress = {}) 
   // two-word one and leave the builder falling back to an easier exercise. The
   // two now ask the same question: candidates short of the bar are set aside
   // when any candidate clears it, and overlap decides between the rest.
-  const pickBestExample = (minWords = 0, mustContain = null) => {
-    const all = (item.examples || []).filter((ex) => ex?.native);
+  const pickBestExample = (minWords = 0, mustContain = null, asContext = false) => {
+    let all = (item.examples || []).filter((ex) => ex?.native);
+    // v121: with a taught-words list in force, only sentences made of them —
+    // except where the sentence is only CONTEXT (fill the gap: the sentence
+    // and its meaning are shown, and the choices are taught words).
+    if (!asContext && KNOWN && codeOf(item) === KNOWN_CODE) all = all.filter((ex) => tilesOf(ex.native, item).length >= 2);
     if (!all.length) return null;
 
     let usable = all;
@@ -524,7 +602,8 @@ function buildExerciseOfType(item, type, pool, card, _depth = 0, progress = {}) 
       // COMPLETE_SENTENCE blanks the word out of its own sentence, so a frame
       // that does not contain it is no use — the builder used to take whatever
       // came back and fall back to a different exercise when it didn't fit.
-      const containing = usable.filter((ex) => ex.native.includes(mustContain));
+      // v121: as a WORD — not inside another one (gapSentence).
+      const containing = usable.filter((ex) => gapSentence(ex.native, ex.translit, mustContain, codeOf(item)));
       if (containing.length) usable = containing;
     }
     const examples = usable;
@@ -661,17 +740,21 @@ function buildExerciseOfType(item, type, pool, card, _depth = 0, progress = {}) 
     case EXERCISE.TAP_WORDS: {
       const ex = pickBestExample(2);
       if (!ex || !ex.native || tilesOf(ex.native, item).length < 2) {
-        return buildExercise(item, pool, { ...card, reps: 1 }, _depth + 1, progress);
+        return sentenceFallback(1);
       }
       const words = tilesOf(ex.native, item);
-      const distractorWords = distractors
-        .flatMap((d) => distractorTiles(d))
-        .filter((w) => w && !words.includes(w))
-        .slice(0, 2);
+      const knownExtra = knownDistractors(item, words, 2);
+      const distractorWords = knownExtra
+        ? knownExtra.map((d) => d.lemma)
+        : distractors
+          .flatMap((d) => distractorTiles(d))
+          .filter((w) => w && !words.includes(w))
+          .slice(0, 2);
       return {
         type,
         item,
         prompt: "Tap the words in order",
+        tileTranslit: tileTranslitOf(ex, item, knownExtra || []),
         // v103: the exercise carries the sentence it was built from, so the
         // feedback line shows THAT one rather than examples[0]. See the note
         // on the footer in Lesson.jsx.
@@ -685,21 +768,30 @@ function buildExerciseOfType(item, type, pool, card, _depth = 0, progress = {}) 
     }
 
     case EXERCISE.COMPLETE_SENTENCE: {
-      const ex = pickBestExample(2, item.lemma);
-      if (!ex || !ex.native || !ex.native.includes(item.lemma)) {
+      const ex = pickBestExample(2, item.lemma, true);
+      // v121: the word blanked as a word (gapSentence), with how the whole
+      // sentence is said, the gap kept a gap — its other words may not be
+      // taught yet, and the learner may not read the script.
+      const gap = ex?.native ? gapSentence(ex.native, ex.translit, item.lemma, codeOf(item)) : null;
+      if (!gap) {
         return buildExercise(item, pool, { ...card, reps: 0 }, _depth + 1, progress);
       }
-      const sentenceWithBlank = ex.native.replace(item.lemma, "____");
+      const sentenceWithBlank = gap.sentence;
+      const sentenceTranslit = gap.translit;
       // v34b: stricter distractor picking for fill-in-the-gap — same category
       // AND comparable word length (so distractors LOOK like they could fit).
       // This makes the choice about MEANING, not visual elimination.
-      const fillDistractors = pickGrammaticalDistractors(item, pool, NUM_DISTRACTORS, (p) => p.lemma);
+      // v121: the other choices are taught words too, when a list is in force.
+      const taughtPool = KNOWN && codeOf(item) === KNOWN_CODE ? KNOWN.filter((k) => k.id !== item.id) : null;
+      const fillPool = taughtPool && taughtPool.length >= NUM_DISTRACTORS ? taughtPool : pool;
+      const fillDistractors = pickGrammaticalDistractors(item, fillPool, NUM_DISTRACTORS, (p) => p.lemma);
       return {
         type,
         item,
         prompt: "Complete the sentence",
         example: ex,
         sentence: sentenceWithBlank,
+        sentenceTranslit,
         translation: ex.translation || item.translation,
         showWord: false,
         playAudio: false,
@@ -714,18 +806,23 @@ function buildExerciseOfType(item, type, pool, card, _depth = 0, progress = {}) 
       // among those long enough to be worth building.
       const ex = pickBestExample(3);
       if (!ex || !ex.native || tilesOf(ex.native, item).length < 2) {
-        return buildExercise(item, pool, { ...card, reps: 2 }, _depth + 1, progress);
+        return sentenceFallback(2);
       }
       const words = tilesOf(ex.native, item);
-      // Add 2-3 distractor words that don't appear in the answer
-      const distractorWords = distractors
-        .flatMap((d) => distractorTiles(d))
-        .filter((w) => w && !words.includes(w))
-        .slice(0, 3);
+      // Add 2-3 distractor words that don't appear in the answer — v121: other
+      // taught words, when a list is in force, so every tile is one they know.
+      const knownExtra = knownDistractors(item, words, 3);
+      const distractorWords = knownExtra
+        ? knownExtra.map((d) => d.lemma)
+        : distractors
+          .flatMap((d) => distractorTiles(d))
+          .filter((w) => w && !words.includes(w))
+          .slice(0, 3);
       return {
         type,
         item,
         prompt: "Build this sentence",
+        tileTranslit: tileTranslitOf(ex, item, knownExtra || []),
         example: ex,
         translation: ex.translation || item.translation,
         showWord: false,
@@ -1046,6 +1143,7 @@ function buildGraduatedSet(item, pool, card, progress = {}) {
     const w = tilesOf(ex?.native, item).length;
     return w >= 2;
   });
+  const hasGap = hasGapSentence(item);   // fill the gap needs less (see hasGapSentence)
 
   // Decide which levels to include based on familiarity
   const levels = [];
@@ -1060,7 +1158,7 @@ function buildGraduatedSet(item, pool, card, progress = {}) {
   // their own way of losing people. Easier questions, not more of them.
   if (lapses >= 3) {
     levels.push(
-      hasShortSentence && Math.random() < 0.5
+      hasGap && Math.random() < 0.5
         ? EXERCISE.COMPLETE_SENTENCE   // the word held up by its own sentence
         : EXERCISE.PICK_MEANING        // a win to build from
     );
@@ -1076,7 +1174,7 @@ function buildGraduatedSet(item, pool, card, progress = {}) {
     // just met.
     levels.push(EXERCISE.PICK_MEANING);  // recognise
     levels.push(EXERCISE.PICK_WORD);     // recall, with the answer on screen
-    if (hasShortSentence && Math.random() < 0.5) levels.push(EXERCISE.COMPLETE_SENTENCE); // see it in use
+    if (hasGap && Math.random() < 0.5) levels.push(EXERCISE.COMPLETE_SENTENCE); // see it in use
   } else if (!canRecall(card)) {
     // v113 — SEEN, NEVER PRODUCED. Ask for it from memory FIRST, before any
     // cue can do the work, then (while it's still early days for the word)
@@ -1089,13 +1187,14 @@ function buildGraduatedSet(item, pool, card, progress = {}) {
     // lesson is its own way of losing people.
     levels.push(EXERCISE.RECALL_WRITE);
     if (reps < 3) {
-      if (hasShortSentence) levels.push(EXERCISE.COMPLETE_SENTENCE);
+      if (hasGap) levels.push(EXERCISE.COMPLETE_SENTENCE);
       else if (canScramble(item) && Math.random() < 0.4) levels.push(EXERCISE.LETTER_SCRAMBLE);
     }
   } else if ((card?.stability || 0) < 14) {
     // Produced before, not yet durable: from memory again, and early on put it
     // to work in a sentence too; later, one or the other.
-    const inUse = hasShortSentence ? (Math.random() < 0.5 ? EXERCISE.TAP_WORDS : EXERCISE.COMPLETE_SENTENCE) : null;
+    const inUse = hasShortSentence && hasGap ? (Math.random() < 0.5 ? EXERCISE.TAP_WORDS : EXERCISE.COMPLETE_SENTENCE)
+      : hasShortSentence ? EXERCISE.TAP_WORDS : hasGap ? EXERCISE.COMPLETE_SENTENCE : null;
     if (reps < 3) {
       levels.push(EXERCISE.RECALL_WRITE);
       if (inUse) levels.push(inUse);
@@ -1175,6 +1274,7 @@ function chooseExerciseType(reps, item, lapses = 0) {
     Math.max(n, tilesOf(e?.native, item).length), 0);
   const hasShortSentence = longest >= 2;        // enough for TAP_WORDS / COMPLETE
   const hasRealSentence = longest >= 3;         // enough for a meaningful BUILD
+  const hasGap = hasGapSentence(item);          // v121: fill the gap needs less
 
   // A word that is genuinely fighting them. Show it inside its sentence where
   // possible — a word that won't stick alone often sticks in context, which is
@@ -1183,7 +1283,7 @@ function chooseExerciseType(reps, item, lapses = 0) {
   // failing.
   if (lapses >= 5) {
     const r = Math.random();
-    if (hasShortSentence && r < 0.45) return EXERCISE.COMPLETE_SENTENCE;
+    if (hasGap && r < 0.45) return EXERCISE.COMPLETE_SENTENCE;
     if (r < 0.7) return EXERCISE.PICK_MEANING;
     return EXERCISE.LISTEN_PICK;
   }
@@ -1198,7 +1298,7 @@ function chooseExerciseType(reps, item, lapses = 0) {
     if (r < 0.5) return EXERCISE.PICK_MEANING;
     if (r < 0.6) return EXERCISE.TRUE_FALSE;    // v59: fast, low-stakes first contact
     if (r < 0.78) return EXERCISE.LISTEN_PICK;
-    if (hasShortSentence) return EXERCISE.COMPLETE_SENTENCE; // see it in a sentence
+    if (hasGap) return EXERCISE.COMPLETE_SENTENCE; // see it in a sentence
     return EXERCISE.PICK_MEANING;
   }
 
@@ -1212,8 +1312,12 @@ function chooseExerciseType(reps, item, lapses = 0) {
     if (r < 0.25 && canScramble(item)) return EXERCISE.LETTER_SCRAMBLE; // v59: spell it yourself
     if (r < 0.5) return EXERCISE.RECALL_WRITE;
     if (r < 0.58) return EXERCISE.LISTEN_PICK;
-    if (r < 0.76 && hasShortSentence) return EXERCISE.COMPLETE_SENTENCE;
+    if (r < 0.76 && hasGap) return EXERCISE.COMPLETE_SENTENCE;
     if (r < 0.92 && hasRealSentence) return EXERCISE.TAP_WORDS;
+    // v121: the "use it in a sentence" slot stays a sentence when the sentence
+    // can't be arranged from taught words yet — the word in context, the gap
+    // filled — rather than becoming one more cold recall of the word alone.
+    if (r < 0.92 && hasGap) return EXERCISE.COMPLETE_SENTENCE;
     return EXERCISE.RECALL_WRITE;
   }
 
@@ -1224,7 +1328,7 @@ function chooseExerciseType(reps, item, lapses = 0) {
   if (r < 0.55 && hasShortSentence) return EXERCISE.TAP_WORDS;
   if (r < 0.62 && canScramble(item)) return EXERCISE.LETTER_SCRAMBLE; // v59: spelling under pressure
   if (r < 0.7) return EXERCISE.TYPE_TRANSLATION;
-  if (r < 0.8 && hasShortSentence) return EXERCISE.COMPLETE_SENTENCE;
+  if (r < 0.8 && hasGap) return EXERCISE.COMPLETE_SENTENCE;
   return EXERCISE.RECALL_WRITE;
 }
 

@@ -46,39 +46,15 @@ export const EVIDENCE = {
 /** At most this many new words in one lesson (A1 working-memory limit). */
 export const LESSON_SIZE = 7;
 
-import { NO_SPACE, PUNCT, segment, lemmaSet } from "./segment.js";
+import { NO_SPACE, PUNCT, segment, phraseTiles, lemmaSet, normalise, tokensOf, tokenMatches, coverSentence } from "./segment.js";
 import { canRecall } from "./recall.js";
 export { NO_SPACE, segment, lemmaSet };
 
-// Languages that attach suffixes to the word (case, particles, possession), so a
-// taught word can appear with an ending: Turkish evde, Korean 물을, Tamil
-// வீட்டில, Somali gurigu, Bengali বাড়িতে.
-const SUFFIXING = new Set(["tr", "ko", "ta", "ml", "so", "bn", "fa"]);
-// Arabic attaches prefixes: و (and), ال (the), ب (with/in), ل (for), ف, ك.
-const AR_PREFIX = /^(?:و|ف)?(?:ب|ل|ك)?(?:ال)?/;
+// v121: normalise, tokensOf and tokenMatches moved to segment.js, so the
+// lesson generator can check a sentence against taught words without loading
+// this module. Re-exported here, unchanged.
+export { normalise, tokensOf };
 
-/** Lowercase (Turkish-aware), NFC, punctuation removed, spaces collapsed. */
-export function normalise(text, code = "") {
-  const t = String(text || "").normalize("NFC");
-  const lower = code === "tr" ? t.toLocaleLowerCase("tr") : t.toLowerCase();
-  return lower.replace(PUNCT, " ").replace(/\s+/g, " ").trim();
-}
-
-/** Space-separated tokens of a sentence. */
-export function tokensOf(text, code = "") {
-  const n = normalise(text, code);
-  return n ? n.split(" ") : [];
-}
-
-function tokenMatches(token, lemmaToken, code) {
-  if (token === lemmaToken) return true;
-  if (code === "ar") {
-    const bare = token.replace(AR_PREFIX, "");
-    if (bare === lemmaToken || bare === lemmaToken.replace(/^ال/, "")) return true;
-  }
-  if (SUFFIXING.has(code) && [...lemmaToken].length >= 2 && token.startsWith(lemmaToken)) return true;
-  return false;
-}
 
 /**
  * Which of `items` appear in `text`. Exact forms only, apart from the affixes
@@ -128,11 +104,17 @@ export function outcomeOf(stop) {
   return capitalise(String(stop?.next || "").replace(/^you'll be able to\s+/i, "").trim());
 }
 
-/** Example sentences usable for building: enough tiles, with the taught word in them. */
-function buildableExamples(item, code, lemmas) {
+/**
+ * Example sentences usable for building: at least three pieces, the taught
+ * word among them — and v121: EVERY piece a word taught by then (`known`).
+ * Lesson 1 of Urdu promised "Put them into sentences, like 'I think so'" from
+ * eight greetings; "mujhe lagta hai" is in no lesson at all.
+ */
+function buildableExamples(item, code, known) {
+  const withItem = known.some((k) => k.id === item.id) ? known : [...known, item];
   return (item.examples || []).filter((e) => {
-    const tiles = segment(e.native, code, lemmas);
-    return tiles && tiles.length >= 3 && wordsUsedIn(e.native, [item], code).length > 0;
+    const pieces = coverSentence(e.native, withItem, code);
+    return pieces && pieces.length >= 3 && pieces.some((p) => p.item.id === item.id);
   });
 }
 
@@ -185,6 +167,9 @@ export function buildCourse(pack, { grammar = [], patterns = [], stops = [], pro
   const grammarAt = placeInOrder(grammar, moduleCount, { from: 1 });
   const patternAt = placeInOrder(patterns, moduleCount);
 
+  // v121: the words taught before each module, in course order — what a
+  // lesson's sentences may be made of.
+  let taughtBefore = [];
   const modules = units.map((u, mi) => {
     const id = `${code}.m${String(mi + 1).padStart(2, "0")}`;
     const items = vocab
@@ -217,7 +202,7 @@ export function buildCourse(pack, { grammar = [], patterns = [], stops = [], pro
           laterWords: used.filter((v) => unitIndexOf(v) > mi).map((v) => v.id),
           replyWords: youUsed.map((v) => v.id),
         },
-        tiles: segment(stop.you?.text || "", code, lemmas),
+        tiles: phraseTiles(stop.you?.text || "", vocab, code),
         nth,
         taskId: `${id}.task${nth ? nth + 1 : ""}`,
         useId: `${id}.use${nth ? nth + 1 : ""}`,
@@ -240,9 +225,10 @@ export function buildCourse(pack, { grammar = [], patterns = [], stops = [], pro
         items: items.map((v) => v.id),
       });
     }
-    const builders = items.filter((v) => buildableExamples(v, code, lemmas).length);
+    const moduleKnown = [...taughtBefore, ...items];
+    const builders = items.filter((v) => buildableExamples(v, code, moduleKnown).length);
     if (builders.length >= 2) {
-      const ex = buildableExamples(builders[0], code, lemmas)[0];
+      const ex = buildableExamples(builders[0], code, moduleKnown)[0];
       objectives.push({
         id: `${id}.construct`, type: OBJECTIVE.CONSTRUCT,
         text: `Put them into sentences, like “${ex.translation}”`,
@@ -266,7 +252,9 @@ export function buildCourse(pack, { grammar = [], patterns = [], stops = [], pro
 
     // ---- lessons ------------------------------------------------------------
     const groups = chunk(items, LESSON_SIZE);
+    let lessonKnown = taughtBefore.slice();
     const lessons = groups.map((group, li) => {
+      lessonKnown = lessonKnown.concat(group);
       // A lesson's objectives are about ITS words, worded for them: the
       // module's "the 15 words in Greetings" is not what a 7-word lesson
       // teaches. Ids stay the module's, so evidence adds up across lessons.
@@ -282,9 +270,9 @@ export function buildCourse(pack, { grammar = [], patterns = [], stops = [], pro
         text: `Say or write them from memory: ${group.length > 4 ? `${shown.join(", ")} and ${group.length - 4} more` : listOf(shown)}`,
         items: group.map((v) => v.id),
       });
-      const lessonBuilders = group.filter((v) => buildableExamples(v, code, lemmas).length);
+      const lessonBuilders = group.filter((v) => buildableExamples(v, code, lessonKnown).length);
       if (lessonBuilders.length) {
-        const ex = buildableExamples(lessonBuilders[0], code, lemmas)[0];
+        const ex = buildableExamples(lessonBuilders[0], code, lessonKnown)[0];
         lessonObjectives.push({
           id: `${id}.construct`, type: OBJECTIVE.CONSTRUCT,
           text: `Put them into sentences, like “${ex.translation}”`,
@@ -324,6 +312,7 @@ export function buildCourse(pack, { grammar = [], patterns = [], stops = [], pro
       });
     }
 
+    taughtBefore = taughtBefore.concat(items);
     return {
       id,
       index: mi,
@@ -350,6 +339,25 @@ export function buildCourse(pack, { grammar = [], patterns = [], stops = [], pro
     modules,
     lessonCount: modules.reduce((n, m) => n + m.lessons.length, 0),
   };
+}
+
+/**
+ * v121 — the ids of every word taught up to and including `lessonId`, in
+ * course order. A structured lesson's sentences may use only these (and
+ * anything the learner has already practised).
+ */
+export function taughtThrough(course, lessonId) {
+  const ids = new Set();
+  for (const m of course?.modules || []) {
+    for (const l of m.lessons) {
+      if (l.kind !== "task") for (const id of l.items) ids.add(id);
+      if (l.id === lessonId) {
+        if (l.kind === "task") for (const id of l.items) ids.add(id);
+        return ids;
+      }
+    }
+  }
+  return ids;
 }
 
 /** Find a lesson (and its module) by id. */

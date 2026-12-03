@@ -20,8 +20,10 @@
 // Lazy-loaded: the first download doesn't carry it.
 // =============================================================================
 
-import { buildCourse, findLesson, OBJECTIVE, wordsUsedIn, firstSense } from "./curriculum.js";
-import { buildOfType, buildPairs, sentenceTiles, EXERCISE } from "./generator.js";
+import { buildCourse, findLesson, OBJECTIVE, wordsUsedIn, firstSense, taughtThrough } from "./curriculum.js";
+import { buildOfType, buildPairs, EXERCISE, useKnown } from "./generator.js";
+import { romaniseTiles, tokensOf } from "./segment.js";
+import { isNonLatinScript } from "../data/registry.js";
 import { canRecall } from "./recall.js";
 import { retrievability } from "./srs.js";
 import { SPEAK_MODE } from "./speaking.js";
@@ -115,18 +117,32 @@ export function dialoguePick(module, course, code, ex = module.exchange) {
   };
 }
 
-/** Build your reply from tiles. Null when the reply can't be split safely. */
-export function dialogueBuild(module, course, code, pool, ex = module.exchange) {
+/**
+ * Build your reply from tiles. Null when the reply can't be split safely.
+ *
+ * v121: the reply is taught as a phrase in the lesson's EXCHANGE step, so its
+ * tiles may include words the course teaches later — but every tile says how
+ * it's said (a learner may not read the script), a taught phrase stays in one
+ * piece, a placeholder ("I'm from …") is not a tile, and the extra tiles are
+ * words already taught (`known`), not other conversations' words. In a script
+ * the learner may not read, a reply whose tiles can't all be romanised isn't
+ * built (the caller falls back to choosing the reply).
+ */
+export function dialogueBuild(module, course, code, pool, ex = module.exchange, known = null) {
   if (!ex) return null;
   const item = replyItem(ex, code);
-  const tiles = ex.tiles || sentenceTiles(ex.you.text, item, pool);
-  if (!tiles || tiles.length < 2) return null;
+  const tiles = (ex.tiles || []).filter((t) => /[\p{L}\p{N}]/u.test(t));
+  if (tiles.length < 2) return null;
+  const said = romaniseTiles(tiles, { native: ex.you.text, translit: ex.you.translit || "", vocab: pool, code, prefer: "line" });
+  if (isNonLatinScript(code) && tiles.some((t) => !said[t])) return null;
   const spare = [];
-  for (const { e } of allExchanges(course)) {
-    if (e.id === ex.id) continue;
-    for (const t of e.tiles || []) if (!tiles.includes(t) && !spare.includes(t)) spare.push(t);
-    if (spare.length >= 6) break;
+  const from = known || pool;
+  for (const v of shuffle(from.filter((v) => v?.lemma && !tiles.includes(v.lemma) && !tokensOf(ex.you.text, code).includes(tokensOf(v.lemma, code).join(" "))))) {
+    if (isNonLatinScript(code) && !v.translit) continue;
+    spare.push(v);
+    if (spare.length >= 2) break;
   }
+  for (const v of spare) said[v.lemma] = v.translit || "";
   return {
     type: EXERCISE.BUILD_SENTENCE,
     logAs: "dialogue",
@@ -138,7 +154,8 @@ export function dialogueBuild(module, course, code, pool, ex = module.exchange) 
     example: { native: ex.you.text, translit: ex.you.translit, translation: ex.you.en },
     showWord: false,
     playAudio: false,
-    bank: shuffle([...tiles, ...shuffle(spare).slice(0, 2)]),
+    bank: shuffle([...tiles, ...spare.map((v) => v.lemma)]),
+    tileTranslit: said,
     answer: tiles.join(" "),
     wordIds: ex.coverage.replyWords,
     objective: ex.useId,
@@ -165,6 +182,11 @@ export async function buildGuidedSession(pack, lessonId, { progress = {}, attemp
   const ex = [];
   const add = (e, phase, extra = {}) => { if (e) ex.push({ ...e, phase, ...extra }); };
   const ofType = (item, type) => buildOfType(item, type, pool, progress, off);
+  // v121 — a sentence in this lesson may use only words taught by now: this
+  // lesson's, the course's earlier ones, and anything already practised.
+  const taught = taughtThrough(course, lesson.id);
+  const knownNow = pool.filter((v) => taught.has(v.id) || (progress[v.id]?.reps || 0) > 0);
+  useKnown(knownNow, code);
 
   // 1 RECALL — words met before this lesson, the ones closest to being
   // forgotten first. From memory if they've been produced before; otherwise
@@ -244,6 +266,16 @@ export async function buildGuidedSession(pack, lessonId, { progress = {}, attemp
       // A builder that fell back to a word question is not sentence evidence.
       if (e && kinds.includes(e.type)) add(e, "apply", { objective: `${module.id}.construct` });
     });
+    // v121 — no sentence here can be BUILT from taught words yet, so meet one
+    // of this lesson's words in a sentence instead: the sentence and its
+    // meaning shown, the gap filled from words already taught. Practice, not
+    // evidence of building.
+    if (!builders.length && !off.has(EXERCISE.COMPLETE_SENTENCE)) {
+      for (const v of items) {
+        const e = ofType(v, EXERCISE.COMPLETE_SENTENCE);
+        if (e?.type === EXERCISE.COMPLETE_SENTENCE) { add(e, "apply"); break; }
+      }
+    }
     // v116 — SPOT THE MISTAKE (teach.js): one of this lesson's words, in a
     // sentence where another word has taken its place. Practice, not
     // assessment: it is not counted toward an objective.
@@ -252,7 +284,7 @@ export async function buildGuidedSession(pack, lessonId, { progress = {}, attemp
       if (fix) { add(fix, "apply"); break; }
     }
   } else {
-    const built = dialogueBuild(module, course, code, pool, exchange);
+    const built = dialogueBuild(module, course, code, pool, exchange, knownNow);
     if (built) add(built, "apply");
     else add(dialoguePick(module, course, code, exchange), "apply");
   }
@@ -273,7 +305,7 @@ export async function buildGuidedSession(pack, lessonId, { progress = {}, attemp
     add(e, "assess", { assess: true, objective: `${module.id}.recall` });
   }
   if (isTask) {
-    const final = dialogueBuild(module, course, code, pool, exchange) || dialoguePick(module, course, code, exchange);
+    const final = dialogueBuild(module, course, code, pool, exchange, knownNow) || dialoguePick(module, course, code, exchange);
     add(final, "assess", { assess: true });
   }
 

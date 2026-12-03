@@ -18,7 +18,7 @@
 // =============================================================================
 
 import React, { useState, useEffect, useCallback } from "react";
-import { isOffline, onOfflineChange, downloadAudio, audioCached } from "../offline.js";
+import { isOffline, onOfflineChange, downloadAudio, audioCached, hasRecordings } from "../offline.js";
 
 export function useOffline() {
   const [off, setOff] = useState(isOffline);
@@ -62,7 +62,8 @@ export function DownloadLanguage({ pack, langName }) {
   // No service worker means no cache to fill; saying nothing is better than
   // offering a button that quietly does nothing.
   if (typeof navigator === "undefined" || !navigator.serviceWorker?.controller) return null;
-  if (have && have.total === 0) return null;
+  // v121: a language with no recordings has nothing to take on a plane.
+  if (!hasRecordings(pack) || (have && have.total === 0)) return null;
 
   async function go() {
     setBusy(true);

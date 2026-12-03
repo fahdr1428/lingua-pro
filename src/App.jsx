@@ -9,6 +9,8 @@ import { usePersistentState } from "./hooks/usePersistentState.js";
 import { normalizeAppState, normalizeLanguageLists } from "./data/appStateShape.js";
 import { createNavigator, withTransition, canViewTransition, prefersReducedMotion } from "./ui/navigation.js";
 import { requestPersistence } from "./ui/KeepSafe.jsx";
+import { goalFor, DEFAULT_GOAL_XP } from "./engine/dailyGoal.js";
+import { probeCoach } from "./ai/aiStatus.js";
 import { useProfile } from "./hooks/useProfile.js";
 import { getStorage } from "./storage/index.js";
 import { BottomNav, SideRail, Button, Container } from "./ui/primitives.jsx";
@@ -281,6 +283,7 @@ const DEFAULT_APP_STATE = {
   placementDone: {}, // v118: { langCode: ts } — Find your level finished or declined; not offered first again
   sessionSize: 6,
   tutorialSeen: false,
+  goalAsked: false,
   grammarSeen: {}, // { langCode: [grammarLessonId, ...] } — for in-lesson rotation
   lessonsCompleted: {}, // { langCode: count } — drives review checkpoint cadence
   learningGoal: {}, // v41: { langCode: goalId } — user-chosen focus after the core
@@ -328,11 +331,30 @@ export default function App() {
       state.theme = !state.theme || state.theme === "cream" || state.theme === "dark" ? "ink" : state.theme;
       state.themeSettled = true;
     }
+    // v121 — one list of daily goals (engine/dailyGoal.js). A goal saved from
+    // the old Settings list (10/30/60/120) moves to the nearest on the list,
+    // so Settings, Home and Profile all show the same goal.
+    // Anyone who signed up before v121 chose a goal at sign-up: don't ask again.
+    if (saved && saved.onboarded && saved.goalAsked === undefined) state.goalAsked = true;
+    if (state.dailyGoalXp != null && goalFor(state.dailyGoalXp).xp !== state.dailyGoalXp) {
+      state.dailyGoalXp = goalFor(state.dailyGoalXp).xp;
+    }
     if (repaired.length) {
       console.warn(`[state] reconciled ${repaired.length} field(s) from an older or damaged save:`, repaired.join(", "));
     }
     return state;
   });
+
+  // v121 — is the AI set up here? While it isn't, the Missions tab and Home's
+  // AI-only invitations are hidden instead of leading to a greyed-out page.
+  // null = not known yet, or the server couldn't be reached (offline): then
+  // nothing is hidden on a guess.
+  const [aiReady, setAiReady] = useState(null);
+  useEffect(() => {
+    let live = true;
+    probeCoach().then((p) => { if (live) setAiReady(p.unreachable ? null : !!p.configured); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
   const [screen, setScreen] = useState("home");
   const [params, setParams] = useState(null);
   // v104.2 — FOCUS FOLLOWS THE SCREEN, for keyboard and screen-reader users.
@@ -554,12 +576,16 @@ export default function App() {
   if (!appState.onboarded || !appState.currentLanguage) {
     return (
       <Onboarding
-        onComplete={({ language, goal, consent, start }) =>
+        onComplete={({ language, consent, start }) =>
           setAppState((s) => ({
             ...s,
             onboarded: true,
             currentLanguage: language,
-            dailyGoalXp: goal,
+            // v121: the goal is asked after the first lesson (goalAsked);
+            // until then, Regular. And no tour: the guide opens and closes
+            // each lesson now, which is what the tour was explaining.
+            dailyGoalXp: s.dailyGoalXp || DEFAULT_GOAL_XP,
+            tutorialSeen: true,
             startingPoint: start ? { ...(s.startingPoint || {}), [language]: start } : s.startingPoint,
             // v77 — recorded so the app can prove what was agreed and when, and
             // re-ask if the policies change. Separate from aiConsent, which is a
@@ -591,6 +617,7 @@ export default function App() {
     engine, pack, stats, appState, setAppState, params,
     profile, mutateProfile,
     onNavigate: navigate, refreshStats, onPickLanguage: pickLanguageInstant,
+    aiReady,
   };
 
   return (
@@ -605,6 +632,7 @@ export default function App() {
         <SideRail
           screen={screen}
           onNavigate={navigate}
+          aiOff={aiReady === false}
           streak={appState.streak || 0}
           totalXp={appState.totalXp || 0}
         />
@@ -701,7 +729,7 @@ export default function App() {
       </main>
       </div>
       </div>
-      {!FOCUSED.has(screen) && <BottomNav screen={screen} onNavigate={navigate} />}
+      {!FOCUSED.has(screen) && <BottomNav screen={screen} onNavigate={navigate} aiOff={aiReady === false} />}
     </ErrorBoundary>
   );
 }

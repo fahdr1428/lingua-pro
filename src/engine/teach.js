@@ -28,8 +28,12 @@
 // Pure functions; loaded lazily with structured lessons and the Mistakes screen.
 // =============================================================================
 
-import { EXERCISE, sentenceTiles } from "./generator.js";
+import { EXERCISE, sentenceTiles, isKnownWord } from "./generator.js";
 import { sameMeaning } from "./games.js";
+import { romaniseTiles } from "./segment.js";
+
+// The language an item belongs to, from its id ("ur_012" → "ur").
+const codeOfItem = (item) => (String(item?.id || "").match(/^([a-z]{2,3})_/) || [])[1] || "";
 
 // Leading/trailing punctuation and symbols around a tile: "Hola," → "Hola".
 const EDGE = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
@@ -66,10 +70,12 @@ export function buildFixSentence(item, pool, { rand = Math.random } = {}) {
   const frame = frames[Math.floor(rand() * frames.length)];
   const inSentence = new Set(frame.tiles.map(word));
 
+  // v121: and a word the learner has been taught — a swapped-in word they've
+  // never seen can't be "spotted" as wrong, only guessed at.
   const usable = (d) =>
     d && d.id !== item.id && !d.custom && oneWord(d.lemma) && word(d.lemma) && d.translation &&
     word(d.lemma) !== word(item.lemma) && !inSentence.has(word(d.lemma)) &&
-    !sameMeaning(item.translation, d.translation);
+    !sameMeaning(item.translation, d.translation) && isKnownWord(d);
   const mix = (arr) => arr.map((x) => [rand(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
   // Same topic first: a swap the learner could plausibly have made.
   const ranked = [
@@ -105,6 +111,13 @@ export function buildFixSentence(item, pool, { rand = Math.random } = {}) {
     translation: frame.ex.translation,
     example: frame.ex,
     tiles,
+    // v121: how to say each tile, for a script the learner may not read.
+    tileTranslit: (() => {
+      const said = romaniseTiles(frame.tiles, {
+        native: frame.ex.native, translit: frame.ex.translit || "", vocab: pool, code: codeOfItem(item), prefer: "lemma",
+      });
+      return Object.fromEntries(tiles.map((t, i) => [t, i === frame.at ? wrong.translit || "" : said[frame.tiles[i]] || ""]).filter(([k, v]) => k && v));
+    })(),
     wrongIndex: frame.at,
     wrong: { id: wrong.id, lemma: wrong.lemma, translit: wrong.translit || "", translation: wrong.translation },
     options: mix(options).map((o) => o.lemma),

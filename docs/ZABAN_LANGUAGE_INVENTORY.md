@@ -19,11 +19,11 @@ packs cover Pre-A1/A1 topics at most, and no level has been validated.
 | Turkish | `tr` | Latin alphabet | LTR | Standard Turkish (Istanbul) | 277 | 12 | 5 | 5 | 10 | 4 | 8 | — | — | — |
 | Spanish | `es` | Latin alphabet | LTR | Spanish, with Spain's everyday vocabulary (coche) | 269 | 13 | 6 | 5 | 11 | 3 | 8 | 10 | 157 | Spain, Mexico, Argentina |
 | Korean | `ko` | Hangul | LTR | Standard Korean (Seoul) | 266 | 13 | 4 | 5 | 10 | 1 | 8 | 7 | 105 | — |
-| Urdu | `ur` | Perso-Arabic script (Nastaliq) | RTL | Urdu as spoken in Pakistan | 264 | 13 | 6 | 5 | 11 | 4 | 8 | 8 | — | Pakistan, India |
+| Urdu | `ur` | Perso-Arabic script (Nastaliq) | RTL | Urdu as spoken in Pakistan | 263 | 13 | 6 | 5 | 11 | 4 | 8 | 8 | — | Pakistan, India |
 | French | `fr` | Latin alphabet | LTR | French (France) | 261 | 13 | 6 | 5 | 11 | 2 | 8 | 8 | 143 | France, Québec |
-| Hindi | `hi` | Devanagari | LTR | Standard Hindi | 256 | 12 | 6 | 5 | 10 | 4 | 8 | 5 | 79 | — |
 | Mandarin | `zh` | Simplified Chinese characters | LTR | Standard Mandarin (Putonghua) | 255 | 13 | 5 | 5 | 10 | 1 | 8 | 8 | 110 | Mainland, Taiwan |
 | Nigerian Pidgin | `pcm` | Latin alphabet | LTR | Nigerian Pidgin (Naijá) | 255 | 6 | 4 | 5 | 10 | 4 | 8 | — | 66 | — |
+| Hindi | `hi` | Devanagari | LTR | Standard Hindi | 254 | 12 | 6 | 5 | 10 | 4 | 8 | 5 | 79 | — |
 | Japanese | `ja` | Hiragana, katakana and kanji | LTR | Standard Japanese | 251 | 11 | 5 | 5 | 10 | 1 | 8 | 7 | 80 | — |
 | Indonesian | `id` | Latin alphabet | LTR | Standard Indonesian (Bahasa Indonesia) | 245 | 6 | 4 | 5 | 10 | 4 | 8 | — | 69 | — |
 | Punjabi | `pa` | Shahmukhi (Perso-Arabic script) | RTL | Punjabi (Pakistan), written in Shahmukhi | 245 | 6 | 4 | 5 | 10 | 4 | 8 | — | 80 | — |
@@ -50,11 +50,11 @@ against the expected text and is not a pronunciation assessment.
 | Turkish | 100% | 86% | Latin script | 32% | — | 12 | 4 |
 | Spanish | 100% | 90% | Latin script | 13% | — | 12 | 3 |
 | Korean | 100% | 76% | 100% | 46% | — | 9 | 6 |
-| Urdu | 100% | 84% | 100% | 60% | — | 12 | 2 |
+| Urdu | 100% | 84% | 100% | 100% | — | 12 | 2 |
 | French | 100% | 89% | Latin script | 15% | — | 12 | 3 |
-| Hindi | 100% | 82% | 100% | 45% | — | 12 | 3 |
 | Mandarin | 100% | 100% | 100% | 50% | — | 9 | 8 |
 | Nigerian Pidgin | 100% | 100% | Latin script | 26% | — | 6 | 6 |
+| Hindi | 100% | 82% | 100% | 45% | — | 12 | 3 |
 | Japanese | 100% | 88% | 100% | 42% | — | 9 | 7 |
 | Indonesian | 100% | 96% | Latin script | 23% | — | 6 | 6 |
 | Punjabi | 100% | 82% | 100% | 22% | — | 6 | 4 |
@@ -76,27 +76,27 @@ number is the audit's finding: the conversations were laid out in their own orde
 
 | Language | Modules | Lessons | Word lessons | Conversation tasks | Recognise | Recall | Construct | Grammar (understand) | Use (conversation) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Arabic | 12 | 54 | 42 | 12 | 12 | 12 | 11 | 5 | 12 |
-| German | 13 | 53 | 41 | 12 | 13 | 13 | 13 | 5 | 12 |
-| Turkish | 12 | 53 | 41 | 12 | 12 | 12 | 12 | 5 | 12 |
-| Spanish | 13 | 52 | 40 | 12 | 13 | 13 | 13 | 6 | 12 |
-| Korean | 13 | 49 | 40 | 9 | 13 | 13 | 10 | 4 | 9 |
-| Urdu | 13 | 52 | 40 | 12 | 13 | 13 | 13 | 6 | 12 |
-| French | 13 | 50 | 38 | 12 | 13 | 13 | 13 | 6 | 12 |
-| Hindi | 12 | 50 | 38 | 12 | 12 | 12 | 12 | 6 | 12 |
-| Mandarin | 13 | 49 | 40 | 9 | 13 | 13 | 11 | 5 | 9 |
-| Nigerian Pidgin | 6 | 43 | 37 | 6 | 6 | 6 | 6 | 4 | 6 |
-| Japanese | 11 | 46 | 37 | 9 | 11 | 11 | 9 | 5 | 9 |
-| Indonesian | 6 | 41 | 35 | 6 | 6 | 6 | 6 | 4 | 6 |
-| Punjabi | 6 | 41 | 35 | 6 | 6 | 6 | 6 | 4 | 6 |
-| Persian | 8 | 44 | 36 | 8 | 8 | 8 | 8 | 5 | 8 |
-| Malayalam | 8 | 42 | 34 | 8 | 8 | 8 | 7 | 4 | 8 |
-| Somali | 8 | 42 | 34 | 8 | 8 | 8 | 8 | 4 | 8 |
-| Tagalog | 8 | 42 | 34 | 8 | 8 | 8 | 8 | 4 | 8 |
-| Tamil | 8 | 42 | 34 | 8 | 8 | 8 | 7 | 4 | 8 |
-| Bengali | 10 | 45 | 36 | 9 | 10 | 10 | 10 | 4 | 9 |
-| Vietnamese | 8 | 41 | 33 | 8 | 8 | 8 | 8 | 0 | 8 |
-| Yoruba | 8 | 40 | 32 | 8 | 8 | 8 | 8 | 0 | 8 |
+| Arabic | 12 | 54 | 42 | 12 | 12 | 12 | 3 | 5 | 12 |
+| German | 13 | 53 | 41 | 12 | 13 | 13 | 2 | 5 | 12 |
+| Turkish | 12 | 53 | 41 | 12 | 12 | 12 | 5 | 5 | 12 |
+| Spanish | 13 | 52 | 40 | 12 | 13 | 13 | 1 | 6 | 12 |
+| Korean | 13 | 49 | 40 | 9 | 13 | 13 | 2 | 4 | 9 |
+| Urdu | 13 | 52 | 40 | 12 | 13 | 13 | 1 | 6 | 12 |
+| French | 13 | 50 | 38 | 12 | 13 | 13 | 0 | 6 | 12 |
+| Mandarin | 13 | 49 | 40 | 9 | 13 | 13 | 9 | 5 | 9 |
+| Nigerian Pidgin | 6 | 43 | 37 | 6 | 6 | 6 | 4 | 4 | 6 |
+| Hindi | 12 | 49 | 37 | 12 | 12 | 12 | 1 | 6 | 12 |
+| Japanese | 11 | 46 | 37 | 9 | 11 | 11 | 1 | 5 | 9 |
+| Indonesian | 6 | 41 | 35 | 6 | 6 | 6 | 5 | 4 | 6 |
+| Punjabi | 6 | 41 | 35 | 6 | 6 | 6 | 1 | 4 | 6 |
+| Persian | 8 | 44 | 36 | 8 | 8 | 8 | 2 | 5 | 8 |
+| Malayalam | 8 | 42 | 34 | 8 | 8 | 8 | 0 | 4 | 8 |
+| Somali | 8 | 42 | 34 | 8 | 8 | 8 | 2 | 4 | 8 |
+| Tagalog | 8 | 42 | 34 | 8 | 8 | 8 | 1 | 4 | 8 |
+| Tamil | 8 | 42 | 34 | 8 | 8 | 8 | 2 | 4 | 8 |
+| Bengali | 10 | 45 | 36 | 9 | 10 | 10 | 2 | 4 | 9 |
+| Vietnamese | 8 | 41 | 33 | 8 | 8 | 8 | 3 | 0 | 8 |
+| Yoruba | 8 | 40 | 32 | 8 | 8 | 8 | 2 | 0 | 8 |
 
 Each word lesson teaches at most 7 words in seven phases: recall, introduction, teaching, guided
 practice, application, assessment without hints or options, and per-objective feedback. Each
@@ -225,7 +225,7 @@ placed there.
 - **Structure:** SOV, with postpositions.
 - **What learners find hard:** The verb comes last; Verbs and adjectives agree with gender; Three levels of 'you': aap, tum, tu; Retroflex and dental consonants (ٹ / ت); ne in the past tense changes what the verb agrees with.
 - **Other varieties:** Hindi shares the spoken core; script and formal vocabulary differ. Indian Urdu is available as a variety for the tutor.
-- **Units:** Greetings (8), About You (21), Family (27), Numbers 1-10 (11), Food & Drink (20), Common Verbs (49), Places (22), Time (17), Connecting Ideas (13), Travel Phrases (36), Body & Feelings (13), Weather & Nature (10), Getting Around (17).
+- **Units:** Greetings (8), About You (21), Family (27), Numbers 1-10 (11), Food & Drink (20), Common Verbs (49), Places (22), Time (17), Connecting Ideas (13), Travel Phrases (36), Body & Feelings (12), Weather & Nature (10), Getting Around (17).
 - **Grammar lessons:** Word order: verb goes LAST; Postpositions, not prepositions; Politeness: aap, tum, tu; Gender shapes the verb; Making it negative: نہیں; Yes/no questions: just ask کیا.
 - **Course:** 13 modules, 52 lessons.
 - **Known issues:**
@@ -256,25 +256,6 @@ placed there.
   - Fill the thin units (under 12 words): Greetings, Numbers 1-10, Body & Feelings, Weather & Nature.
   - Re-place or rewrite the 9 journey conversations that use none of their own unit's words (the map now only claims them once practised, but the order is still not topical).
   - Replace synthetic audio with recordings by a speaker of the variety (143 words have a pre-generated synthetic recording).
-  - Have every lesson reviewed by a qualified speaker and a language teacher (none has been yet).
-
-### Hindi (`hi`) · हिन्दी
-
-- **Variety and register:** Standard Hindi; Everyday polite (आप).
-- **Writing:** Devanagari, left to right. Romanisation: Informal romanisation (dhanyavaad) shown beside the script.
-- **Structure:** SOV, with postpositions.
-- **What learners find hard:** The verb comes last; Verbs and adjectives agree with gender; Three levels of 'you': aap, tum, tu; Aspirated and retroflex consonants (ठ / ट / त); ने (ne) in the past tense changes what the verb agrees with.
-- **Other varieties:** Urdu shares the spoken core; script and formal vocabulary differ.
-- **Units:** Greetings (11), About You (32), Family (17), Numbers 1-10 (15), Food & Drink (15), Common Verbs (41), Places (23), Time (16), Feelings (11), Useful Words (44), Getting Around (19), Weather & Nature (12).
-- **Grammar lessons:** Word order: verb goes LAST; Postpositions, not prepositions; Politeness: aap, tum, tu; Gender shapes the verb; Making it negative: नहीं; Questions: kya.
-- **Course:** 12 modules, 50 lessons.
-- **Known issues:**
-  - thin units (<12 words): Greetings, Feelings
-  - 9 of 12 journey exchanges use none of their unit's words
-- **Content still to write or fix:**
-  - Fill the thin units (under 12 words): Greetings, Feelings.
-  - Re-place or rewrite the 9 journey conversations that use none of their own unit's words (the map now only claims them once practised, but the order is still not topical).
-  - Replace synthetic audio with recordings by a speaker of the variety (79 words have a pre-generated synthetic recording).
   - Have every lesson reviewed by a qualified speaker and a language teacher (none has been yet).
 
 ### Mandarin (`zh`) · 中文
@@ -315,6 +296,25 @@ placed there.
   - Replace synthetic audio with recordings by a speaker of the variety (66 words have a pre-generated synthetic recording).
   - Add units to cover a full A1 range of topics (6 today; the Urdu, Spanish and Mandarin packs have 13).
   - Resolve: The romanisation field holds a pronunciation guide, not a transliteration.
+  - Have every lesson reviewed by a qualified speaker and a language teacher (none has been yet).
+
+### Hindi (`hi`) · हिन्दी
+
+- **Variety and register:** Standard Hindi; Everyday polite (आप).
+- **Writing:** Devanagari, left to right. Romanisation: Informal romanisation (dhanyavaad) shown beside the script.
+- **Structure:** SOV, with postpositions.
+- **What learners find hard:** The verb comes last; Verbs and adjectives agree with gender; Three levels of 'you': aap, tum, tu; Aspirated and retroflex consonants (ठ / ट / त); ने (ne) in the past tense changes what the verb agrees with.
+- **Other varieties:** Urdu shares the spoken core; script and formal vocabulary differ.
+- **Units:** Greetings (11), About You (32), Family (17), Numbers 1-10 (15), Food & Drink (15), Common Verbs (41), Places (23), Time (16), Feelings (9), Useful Words (44), Getting Around (19), Weather & Nature (12).
+- **Grammar lessons:** Word order: verb goes LAST; Postpositions, not prepositions; Politeness: aap, tum, tu; Gender shapes the verb; Making it negative: नहीं; Questions: kya.
+- **Course:** 12 modules, 49 lessons.
+- **Known issues:**
+  - thin units (<12 words): Greetings, Feelings
+  - 9 of 12 journey exchanges use none of their unit's words
+- **Content still to write or fix:**
+  - Fill the thin units (under 12 words): Greetings, Feelings.
+  - Re-place or rewrite the 9 journey conversations that use none of their own unit's words (the map now only claims them once practised, but the order is still not topical).
+  - Replace synthetic audio with recordings by a speaker of the variety (79 words have a pre-generated synthetic recording).
   - Have every lesson reviewed by a qualified speaker and a language teacher (none has been yet).
 
 ### Japanese (`ja`) · 日本語

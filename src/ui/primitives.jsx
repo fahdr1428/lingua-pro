@@ -51,7 +51,7 @@ export function Button({ children, variant = "primary", style, ...rest }) {
   return <button style={{ ...base, ...variants[variant], ...style }} {...rest}>{children}</button>;
 }
 
-export function ProgressBar({ value, max, color = "var(--primary)", height = 12 }) {
+export function ProgressBar({ value, max, color = "var(--primary)", height = 12, label = "Progress" }) {
   const pct = Math.min(100, max > 0 ? (value / max) * 100 : 0);
   // v96: the fill is full width and slid into place rather than grown.
   // Animating `width` runs layout on every frame; translating is composited.
@@ -61,9 +61,12 @@ export function ProgressBar({ value, max, color = "var(--primary)", height = 12 
     <div
       className="bar-track"
       role="progressbar"
+      // v121: a progress bar needs a name for screen readers (it had none).
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
+      aria-valuetext={`${value} of ${max}`}
       style={{ width: "100%", height, background: "var(--surface-hi)", borderRadius: 999 }}
     >
       <div
@@ -321,7 +324,7 @@ function Stat({ icon, value, color = "var(--text)" }) {
 // v66 — desktop side rail. Shown only at >=1024px (CSS), replacing the bottom
 // nav, which is a phone pattern. Uses the same item list as BottomNav so the
 // two can't drift apart.
-export function SideRail({ screen, onNavigate, streak = 0, totalXp = 0 }) {
+export function SideRail({ screen, onNavigate, streak = 0, totalXp = 0, aiOff = false }) {
   // v85: two groups rather than five flat items. The first three are places you
   // go to DO something; the last two are places you go to SEE something. Five
   // undifferentiated entries make you read all five labels every time, and the
@@ -340,10 +343,11 @@ export function SideRail({ screen, onNavigate, streak = 0, totalXp = 0 }) {
     },
     {
       label: "Progress",
+      // v121: Missions only where the AI is set up (App's aiReady).
       items: [
         { id: "missions", icon: ICONS.flag, label: "Missions" },
         { id: "profile", icon: ICONS.user, label: "Profile" },
-      ],
+      ].filter((it) => !(aiOff && it.id === "missions")),
     },
   ];
   const active = screen === "home" ? "home" : screen;
@@ -384,7 +388,7 @@ export function SideRail({ screen, onNavigate, streak = 0, totalXp = 0 }) {
   );
 }
 
-export function BottomNav({ screen, onNavigate }) {
+export function BottomNav({ screen, onNavigate, aiOff = false }) {
   // v57: mobile-first nav — Learn | Practice | Speak | Profile.
   // Words moved inside the Practice hub; Settings moved inside Profile.
   const items = [
@@ -393,7 +397,7 @@ export function BottomNav({ screen, onNavigate }) {
     { id: "speak", icon: ICONS.mic, label: "Speak" },
     { id: "missions", icon: ICONS.flag, label: "Missions" },
     { id: "profile", icon: ICONS.user, label: "Profile" },
-  ];
+  ].filter((it) => !(aiOff && it.id === "missions"));   // v121: see SideRail
   return (
     <div
       className="bottom-nav"

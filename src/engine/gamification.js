@@ -19,6 +19,8 @@
  * both now use. Written defensively because it has been the wrong type in
  * shipped storage — see the note in Reading.jsx.
  */
+import { goalFor } from "./dailyGoal.js";
+
 export function countPassagesRead(appState) {
   const map = appState?.passagesRead;
   if (!map || typeof map !== "object" || Array.isArray(map)) return 0;
@@ -96,7 +98,8 @@ export const BADGES = [
   },
   {
     id: "mastered_25",
-    name: "Solid Foundation",
+    // v121: was "Solid Foundation", the same name as the 100-words milestone.
+    name: "Twenty-five for keeps",
     emoji: "🧱",
     desc: "Mastered 25 words (long-term recall)",
     check: (c) => c.stats.mastered >= 25,
@@ -175,6 +178,7 @@ export function getDailyMissions(appState, pack) {
   );
   const wordsToday = todaySessions.reduce((sum, s) => sum + (s.correct || 0), 0);
   const xpToday = todaySessions.reduce((sum, s) => sum + (s.xp || 0), 0);
+  const goal = goalFor(appState.dailyGoalXp).xp;
   const lessonsToday = todaySessions.length;
   const passagesToday = (appState.passageLog || []).filter(
     (p) => new Date(p).toDateString() === today
@@ -197,13 +201,14 @@ export function getDailyMissions(appState, pack) {
       target: 1,
       done: lessonsToday >= 1,
     },
+    // v121: the learner's own daily goal, not a fixed 30 beside Home's 35.
     {
       id: "m_xp",
-      label: "Earn 30 XP",
+      label: `Reach your daily goal (${goal} XP)`,
       emoji: "⚡",
-      progress: Math.min(xpToday, 30),
-      target: 30,
-      done: xpToday >= 30,
+      progress: Math.min(xpToday, goal),
+      target: goal,
+      done: xpToday >= goal,
     },
     {
       id: "m_read",

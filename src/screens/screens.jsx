@@ -7,7 +7,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Button, Card, ProgressBar, TopBar, Container, Icon, NativeName } from "../ui/primitives.jsx";
 import { pickerLanguages, LANGUAGES, scriptFont, isNonLatinScript } from "../data/registry.js";
 import { speak } from "../audio/tts.js";
-import { pickFunFact } from "../data/funFacts.js";
 import { HeroBackdrop } from "../ui/HeroBackdrop.jsx";
 import { masteryLevel, retrievability } from "../engine/srs.js";
 import { THEMES, resolveTheme } from "../ui/themes.js";
@@ -18,6 +17,7 @@ const VoiceSettings = React.lazy(() => voicePanels().then((m) => ({ default: m.V
 const DialectSettings = React.lazy(() => voicePanels().then((m) => ({ default: m.DialectSettings })));
 import { ExerciseSettings } from "./ExerciseSettings.jsx";
 import { getCharacter, getGreeting } from "../data/characters.js";
+import { DAILY_GOALS, goalFor, goalMinutesLabel } from "../engine/dailyGoal.js";
 import { GuideMark, GuideSays } from "../ui/GuideMark.jsx";
 import { getLevel, earnedBadges, BADGES, getDailyMissions, getProgressionMilestones, countPassagesRead } from "../engine/gamification.js";
 import { LEARNING_GOALS, getGoal } from "../data/goals.js";
@@ -65,7 +65,11 @@ function StartChoice({ value, current, set, label, testid }) {
 export function Onboarding({ onComplete }) {
   const [step, setStep] = useState(0);
   const [language, setLanguage] = useState(null);
-  const [goal, setGoal] = useState(35);
+  // v121: no goal step — the daily goal is asked after the first lesson
+  // (DailyGoalPicker on the results), when it means something.
+  // "I have a backup": restore before sign-up, on a new phone.
+  const [backup, setBackup] = useState(null);   // { ok, data, summary } | { ok:false, reason }
+  const [restoring, setRestoring] = useState(false);
   // v118 — WHERE TO START. The question that matters most for someone coming
   // back to a family language, and sign-up never asked it: do you understand
   // it when you hear it, and can you read its script? The answers decide the
@@ -121,10 +125,55 @@ export function Onboarding({ onComplete }) {
             fetchPriority="high"
             style={{ width: "min(260px, 66vw)", height: "auto", margin: "0 auto 8px", display: "block" }}
           />
+          {/* v121: the heritage pitch is back on the welcome screen — it had
+              survived only in the page search engines see. */}
+          <h1 className="welcome-pitch" data-testid="welcome-pitch">Learn the language your family speaks</h1>
           <p style={{ fontSize: 17, color: "var(--text-dim)", maxWidth: 380, margin: "0 auto 36px", lineHeight: 1.6 }}>
             Twenty-one languages, from the first words to a real conversation. Words come back just before you'd forget them. Free, and it works offline.
           </p>
           <Button onClick={() => setStep(1)}>Get started</Button>
+          {/* v121: a new phone starts here, not in Settings after a fresh sign-up. */}
+          {!backup?.ok && (
+            <label className="welcome-restore" data-testid="welcome-restore">
+              <input type="file" accept="application/json,.json" data-testid="welcome-restore-input"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  try { const { readBackup } = await import("../legal/importData.js"); setBackup(readBackup(await file.text())); }
+                  catch { setBackup({ ok: false, reason: "That file couldn't be read." }); }
+                }} />
+              I have a backup file
+            </label>
+          )}
+          {backup && !backup.ok && (
+            <div role="alert" data-testid="welcome-restore-error" style={{ fontSize: 13, color: "var(--danger-text)", marginTop: 12 }}>{backup.reason}</div>
+          )}
+          {backup?.ok && (
+            <div className="welcome-restore-card" data-testid="welcome-restore-confirm">
+              <div style={{ fontWeight: 700, marginBottom: 6 }}>Restore this backup?</div>
+              <div style={{ fontSize: 13.5, color: "var(--text-dim)", lineHeight: 1.55, marginBottom: 12 }}>
+                {backup.summary.exportedAt ? <>Saved on {new Date(backup.summary.exportedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}. </> : null}
+                {backup.summary.languages.length > 0
+                  ? <>It holds {backup.summary.languages.map((l) => `${LANGUAGES[l.code]?.name || l.code} (${l.words} word${l.words === 1 ? "" : "s"})`).join(", ")}{backup.summary.streak ? `, and a ${backup.summary.streak}-day streak` : ""}.</>
+                  : <>It holds a learner with no words learned yet.</>}
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <Button variant="secondary" onClick={() => setBackup(null)} disabled={restoring}>Cancel</Button>
+                <Button data-testid="welcome-restore-go" disabled={restoring} onClick={async () => {
+                  setRestoring(true);
+                  try {
+                    const { restoreBackup } = await import("../legal/importData.js");
+                    await restoreBackup(backup.data, getStorage());
+                    window.location.reload();
+                  } catch {
+                    setRestoring(false);
+                    setBackup({ ok: false, reason: "The backup couldn't be written. If you're in private browsing, storage may be blocked." });
+                  }
+                }}>{restoring ? "Restoring…" : "Restore"}</Button>
+              </div>
+            </div>
+          )}
         </Container>
       </div>
     );
@@ -134,7 +183,7 @@ export function Onboarding({ onComplete }) {
     return (
       <div className="home-wash">
         <Container>
-          <div className="eyebrow" style={{ marginTop: 24 }}>Step 1 of 3</div>
+          <div className="eyebrow" style={{ marginTop: 24 }}>Step 1 of 2</div>
           <h2 style={{ fontSize: 27, marginTop: 6, marginBottom: 4 }}>Pick a language</h2>
           <p style={{ color: "var(--text-dim)", marginBottom: 22, fontSize: 14 }}>Start with one. Add more later.</p>
           <div className="stagger" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -234,7 +283,7 @@ export function Onboarding({ onComplete }) {
             {(() => {
               const ready = !!language && !!hears && (!isNonLatinScript(language) || !!reads);
               return (
-                <Button style={{ opacity: ready ? 1 : 0.4 }} disabled={!ready} onClick={() => setStep(2)}>
+                <Button style={{ opacity: ready ? 1 : 0.4 }} disabled={!ready} onClick={() => setStep(3)}>
                   Continue
                 </Button>
               );
@@ -249,16 +298,17 @@ export function Onboarding({ onComplete }) {
   // in plain words, and with the policies one tap away rather than a URL that
   // opens somewhere else. Neither box is pre-ticked: a pre-ticked consent box is
   // not consent, and that is settled law in the EU (Planet49).
-  if (step === 3) {
+  if (step >= 2) {
     return (
       <div className="home-wash">
         <Container>
-          <div className="eyebrow" style={{ marginTop: 24 }}>Step 3 of 3</div>
+          <div className="eyebrow" style={{ marginTop: 24 }}>Step 2 of 2</div>
           <h2 style={{ fontSize: 27, marginTop: 6, marginBottom: 4 }}>Before you start</h2>
           <p style={{ color: "var(--text-dim)", marginBottom: 20, fontSize: 14, lineHeight: 1.6 }}>
             Two quick things. Your progress is stored on this device only — there's
-            no account, we don't have a copy of it, and we never ask for your name
-            or email. The only feature that sends anything anywhere is the AI
+            no account and no email address, and we don't have a copy of it. (Your
+            guide will ask what to call you; that stays on this device too.) The
+            only feature that sends anything anywhere is the AI
             conversation, and that one asks you separately, later.
           </p>
 
@@ -292,7 +342,6 @@ export function Onboarding({ onComplete }) {
               onClick={() =>
                 onComplete({
                   language,
-                  goal,
                   consent: { ageConfirmed: APP_MIN_AGE, terms: true, at: Date.now(), policyVersion: LAST_UPDATED },
                   start: { hears, reads: isNonLatinScript(language) ? reads : "yes" },
                 })
@@ -309,59 +358,11 @@ export function Onboarding({ onComplete }) {
     );
   }
 
-  // Step 2 — daily goal
-  const goals = [
-    { xp: 20, label: "Casual", time: "1 lesson / few days" },
-    { xp: 35, label: "Regular", time: "~1 lesson a day" },
-    { xp: 70, label: "Serious", time: "~2 lessons a day" },
-    { xp: 140, label: "Intense", time: "~4 lessons a day" },
-  ];
-  return (
-    <div className="home-wash">
-      <Container>
-        <div className="eyebrow" style={{ marginTop: 24 }}>Step 2 of 3</div>
-        <h2 style={{ fontSize: 27, marginTop: 6, marginBottom: 4 }}>Daily goal</h2>
-        <p style={{ color: "var(--text-dim)", marginBottom: 22, fontSize: 14 }}>You can change this anytime.</p>
-        <div className="stagger">
-          {goals.map((g) => {
-            const selected = goal === g.xp;
-            return (
-              <button
-                key={g.xp}
-                onClick={() => setGoal(g.xp)}
-                className="card-lift"
-                style={{
-                  background: selected ? "var(--primary-soft)" : "var(--surface)",
-                  border: `1.5px solid ${selected ? "var(--ink)" : "var(--border)"}`,
-                  borderRadius: "var(--radius-lg)",
-                  padding: 18,
-                  cursor: "pointer",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  width: "100%",
-                  color: "var(--text)",
-                  textAlign: "left",
-                  marginBottom: 10,
-                  boxShadow: selected ? "var(--shadow-deep)" : "var(--shadow-card)",
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ink)" }}>{g.label}</div>
-                  <div style={{ fontSize: 12.5, color: "var(--text-dim)" }}>{g.time}</div>
-                </div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: "var(--root)" }}>{g.xp} XP</div>
-              </button>
-            );
-          })}
-        </div>
-        <div style={{ marginTop: 22, paddingBottom: 24 }}>
-          <Button onClick={() => setStep(3)}>Continue</Button>
-        </div>
-      </Container>
-    </div>
-  );
+  // v121: there is no goal step any more (the daily goal is asked after the
+  // first lesson); step 1 leads straight to the last step, above.
+  return null;
 }
+
 
 // =============================================================================
 // HOME — v57 coach flow. Lives in its own file now: Home.jsx
@@ -969,13 +970,14 @@ export function Settings({ appState, setAppState, onResetAll, onNavigate, pack, 
       <Container>
         <h2 style={{ fontSize: 26, marginTop: 8 }}>Settings</h2>
         <Card>
+          {/* v121: the one list (engine/dailyGoal.js) — the same as sign-up. */}
           <Row
             label="Daily goal"
-            sub={`${appState.dailyGoalXp} XP per day`}
+            sub={`${goalMinutesLabel(appState.dailyGoalXp)} · ${goalFor(appState.dailyGoalXp).xp} XP`}
             control={
               <select
-                aria-label="Daily goal in XP"
-                value={appState.dailyGoalXp}
+                aria-label="Daily goal"
+                value={goalFor(appState.dailyGoalXp).xp}
                 onChange={(e) => setAppState((s) => ({ ...s, dailyGoalXp: parseInt(e.target.value) }))}
                 style={{
                   background: "var(--surface-hi)",
@@ -985,19 +987,20 @@ export function Settings({ appState, setAppState, onResetAll, onNavigate, pack, 
                   padding: 8,
                 }}
               >
-                <option value={10}>10 XP</option>
-                <option value={30}>30 XP</option>
-                <option value={60}>60 XP</option>
-                <option value={120}>120 XP</option>
+                {DAILY_GOALS.map((g) => (
+                  <option key={g.xp} value={g.xp}>{g.label} · {g.mins} min</option>
+                ))}
               </select>
             }
           />
+          {/* v121: it never applied to course lessons, which are built around
+              their words (the guide says how long each takes). Say so. */}
           <Row
-            label="Lesson length"
-            sub={`${appState.sessionSize || 6} questions per lesson`}
+            label="Practice length"
+            sub={`${appState.sessionSize || 6} questions in reviews and practice. Course lessons are as long as their words need.`}
             control={
               <select
-                aria-label="Questions per lesson"
+                aria-label="Questions per practice session"
                 value={appState.sessionSize || 6}
                 onChange={(e) => setAppState((s) => ({ ...s, sessionSize: parseInt(e.target.value) }))}
                 style={{
@@ -1019,26 +1022,16 @@ export function Settings({ appState, setAppState, onResetAll, onNavigate, pack, 
             label="Show pronunciation hints"
             sub="The 'say it like' phonetic guide under words (turn off if you prefer audio only)"
             control={
-              <input
-                type="checkbox"
-                aria-label="Show pronunciation hints"
-                checked={appState.showRomanization !== false}
-                onChange={(e) => setAppState((s) => ({ ...s, showRomanization: e.target.checked }))}
-                style={{ width: 20, height: 20 }}
-              />
+              <Switch label="Show pronunciation hints" on={appState.showRomanization !== false}
+                onChange={(v) => setAppState((s) => ({ ...s, showRomanization: v }))} />
             }
           />
           <Row
             label="Sound effects"
             sub="Chimes when you get answers right or wrong"
             control={
-              <input
-                type="checkbox"
-                aria-label="Sound effects"
-                checked={appState.soundEffects !== false}
-                onChange={(e) => setAppState((s) => ({ ...s, soundEffects: e.target.checked }))}
-                style={{ width: 20, height: 20 }}
-              />
+              <Switch label="Sound effects" on={appState.soundEffects !== false}
+                onChange={(v) => setAppState((s) => ({ ...s, soundEffects: v }))} />
             }
           />
         </Card>
@@ -1215,30 +1208,20 @@ function PrivacyAndAi({ appState, setAppState, onNavigate, onResetAll }) {
               ? "Off. Everything else in the app works exactly as it does now."
               : `Not set up yet. You'll be asked the first time you open a conversation. Needs ${AI_MIN_AGE}+.`
           }
-          control={
-            <input
-              type="checkbox"
-              checked={on}
-              onChange={(e) =>
-                setAppState((s) => ({
-                  ...s,
-                  // Turning it ON here still requires the full gate, so this only
-                  // ever records a withdrawal. Consent has to be given where the
-                  // disclosure is, not from a switch with no text next to it.
-                  aiConsent: e.target.checked
-                    ? null
-                    : { accepted: false, at: Date.now(), version: 1 },
-                }))
-              }
-              style={{ width: 20, height: 20 }}
-              aria-label="AI conversation features"
-            />
-          }
+          // v121: a switch only while it's on — this is where it's turned OFF.
+          // Turning it on needs the full disclosure, which comes with the
+          // first conversation; a switch that could only ever be off read as
+          // broken, and its note said "turn it back on" to people for whom it
+          // had never been on.
+          control={on ? (
+            <Switch label="AI conversation features" on
+              onChange={() => setAppState((s) => ({ ...s, aiConsent: { accepted: false, at: Date.now(), version: 1 } }))} />
+          ) : null}
         />
-        {!on && (
-          <div style={{ fontSize: 12, color: "var(--text-mute)", marginTop: -8 }}>
-            To turn it back on, open Speak and start a conversation — the
-            disclosure comes with it.
+        {!on && aiDeclined(appState) && (
+          <div style={{ fontSize: 12, color: "var(--text-mute)", marginTop: -8 }} data-testid="ai-turn-on-note">
+            You turned this off. To turn it on again, open Speak and start a
+            conversation — the disclosure comes with it.
           </div>
         )}
       </Card>
@@ -1334,10 +1317,20 @@ function PrivacyAndAi({ appState, setAppState, onNavigate, onResetAll }) {
   );
 }
 
+// v121: one kind of on/off control in Settings (the exercise toggles' look).
+function Switch({ label, on, onChange }) {
+  return (
+    <button type="button" className={`ex-toggle${on ? " ex-on" : ""}`} role="switch" aria-checked={!!on}
+      aria-label={label} onClick={() => onChange(!on)}>
+      <span className="ex-knob" />
+    </button>
+  );
+}
+
 function Row({ label, sub, control }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-      <div>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 16 }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 700 }}>{label}</div>
         <div style={{ fontSize: 13, color: "var(--text-dim)" }}>{sub}</div>
       </div>

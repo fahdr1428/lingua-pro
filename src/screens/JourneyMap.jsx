@@ -44,6 +44,13 @@ import {
 import { isRecognitionSupported } from "../audio/speech.js";
 import { isOwned } from "../engine/coach.js";
 
+// v121: "Modules 1–3 · " — the course's numbering for a stretch of the route.
+function modulesOf(stops = []) {
+  const n = [...new Set(stops.map((s) => s.unitIndex).filter((x) => Number.isInteger(x)))].sort((a, b) => a - b);
+  if (!n.length) return "";
+  return n.length === 1 ? `Module ${n[0] + 1} · ` : `Modules ${n[0] + 1}–${n[n.length - 1] + 1} · `;
+}
+
 export function JourneyMap({
   langCode, lang, stops, reached, unitProgress, appState, pack, onNavigate, exchanges = {},
 }) {
@@ -117,6 +124,9 @@ export function JourneyMap({
               <div style={{ minWidth: 0, flex: 1 }}>
                 <h4 className="region-title">{chapter.title}</h4>
                 <div className="region-sub">
+                  {/* v121: which course modules this part of the route covers,
+                      so it lines up with "Module 1 of 13" on the course panel. */}
+                  {modulesOf(chapter.stops)}
                   {collapsed
                     ? `${chapter.stops.length} stops · tap to look ahead`
                     : chapter.stops

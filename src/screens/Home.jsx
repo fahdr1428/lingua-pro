@@ -201,7 +201,9 @@ export function heroVerb(kind, goalMet) {
   }
 }
 
-export function Home({ engine, pack, stats, appState, setAppState, onNavigate, onPickLanguage, profile }) {
+export function Home({ engine, pack, stats, appState, setAppState, onNavigate, onPickLanguage, profile, aiReady = null }) {
+  // v121: false only when the deployment has said the AI isn't set up.
+  const aiOff = aiReady === false;
   const lang = LANGUAGES[pack.code];
   const [unitProgress, setUnitProgress] = useState([]);
   const [loadingUnits, setLoadingUnits] = useState(true);
@@ -751,33 +753,13 @@ export function Home({ engine, pack, stats, appState, setAppState, onNavigate, o
         {/* ===== Zaban · YOUR COURSE — the structure, your skills, what to work on ===== */}
         {course && !course.failed && (
           <React.Suspense fallback={null}>
-            <CoursePanel course={course} engine={engine} pack={pack} stats={stats} onNavigate={onNavigate} />
+            <CoursePanel course={course} engine={engine} pack={pack} stats={stats} onNavigate={onNavigate} aiOff={aiOff} />
           </React.Suspense>
         )}
 
-        {/* ===== 3 · STAT STRIP — retention, visible but quiet ===== */}
-        <div className="stat-strip desktop-hide">
-          <div className="stat-cell">
-            <div className="stat-value">
-              {appState.streak || 0}
-            </div>
-            <div className="stat-label">{appState.streak === 1 ? "day" : "days"} in a row</div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-value">Level {lv.level}</div>
-            <div className="hairline-bar" style={{ marginTop: 7 }}>
-              <div className="hairline-fill" style={{ "--fill": `${Math.round((lv.progressPct || 0) * 100)}%` }} />
-            </div>
-            <div className="stat-label">{lv.name}</div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-value">{todayXp}<span style={{ fontSize: 13, color: "var(--text-mute)", fontWeight: 600 }}> / {appState.dailyGoalXp}</span></div>
-            <div className="hairline-bar" style={{ marginTop: 7 }}>
-              <div className="hairline-fill" style={{ "--fill": `${Math.round(dailyPct * 100)}%`, background: goalMet ? "var(--primary)" : undefined }} />
-            </div>
-            <div className="stat-label">XP today</div>
-          </div>
-        </div>
+        {/* v121: the stat strip (days in a row · Level · XP today) is gone. The
+            streak is in the top bar and today's XP in the ring on the lesson
+            card; Level was one more way of counting, and lives on Profile. */}
 
         {/* ===== LEVEL 2 · WHERE AM I GOING — the route, as a map (v70) =====
             Moved directly under the hero in v85. It used to sit below the
@@ -874,7 +856,8 @@ export function Home({ engine, pack, stats, appState, setAppState, onNavigate, o
         {/* v78 — the door to real life. Placed above the route, because for the
             audience this app is actually for, the message they can't read is a
             more urgent problem than lesson four. */}
-        <button className="skip-invite skip-invite-lead" onClick={() => onNavigate("decode")}>
+        {/* v121: it reads the message with the AI — hidden while that's off. */}
+        {!aiOff && <button className="skip-invite skip-invite-lead" onClick={() => onNavigate("decode")} data-testid="decode-invite">
           <span style={{ flex: 1, minWidth: 0 }}>
             <span className="speak-invite-title">Got a message you can't read?</span>
             <span className="speak-invite-sub">
@@ -883,7 +866,7 @@ export function Home({ engine, pack, stats, appState, setAppState, onNavigate, o
             </span>
           </span>
           <span className="speak-invite-arrow" aria-hidden="true">→</span>
-        </button>
+        </button>}
 
         {/* ===== 3b · SPEAK IT — the app can finally listen (v70) ===== */}
         {(stats.learned || 0) >= 3 && (
@@ -960,18 +943,22 @@ export function Home({ engine, pack, stats, appState, setAppState, onNavigate, o
             Last on purpose. Progress figures are what you check when you are
             already here and already learning; leading with them answers a
             question nobody arrived with. */}
-        <h3 className="home-section-head">How you're doing</h3>
+        {!(aiOff && computeFluency(profile).overall === null) && <h3 className="home-section-head">How you're doing</h3>}
         {/* ===== 3c · WHERE YOU ACTUALLY ARE (v73) =====
             The fluency number and the missions entry, side by side. This is the
             answer to "no outcome": a figure that moves when you speak, and a list
             of conversations you can now get through. Both show the truth when
             there isn't one yet — a dash, not a flattering placeholder. */}
-        <FluencyStrip profile={profile} lang={lang} onNavigate={onNavigate} />
+        {/* v121: a dash and "speak once and this starts" was one more empty
+            counter on a new learner's Home. It appears once there's a number. */}
+        <FluencyStrip profile={profile} lang={lang} onNavigate={onNavigate} aiOff={aiOff} />
 
         </div>
 
         <aside className="reach-rail">
-          <ReachPanel
+          {/* v121: nothing to review and nothing yet to say — for someone who
+              hasn't learned a word, this panel was two empty states. */}
+          {(stats.learned || 0) > 0 && <ReachPanel
             stops={stops}
             reached={reached}
             // v118: "What you can already say" by the map's own rule — the
@@ -983,7 +970,7 @@ export function Home({ engine, pack, stats, appState, setAppState, onNavigate, o
             chapterTitle={journey?.getChapterTitle(pack.code) || null}
             due={stats.due || 0}
             onReview={() => onNavigate("lesson", { mode: "due" })}
-          />
+          />}
 
           {/* v70: one cultural note a day — the "why it's said that way" layer
               that a word list can't give you. Rotates daily, deterministic so
@@ -1348,13 +1335,8 @@ export function ReachPanel({ stops = [], reached = 0, held = [], chapterTitle, d
         </div>
       )}
 
-      {/* 2 — where you are, in one line. */}
-      {chapterTitle && stops.length > 0 && (
-        <div className="today-where">
-          <b>Chapter one · {chapterTitle}</b>
-          <span>{reached} of {stops.length} stops</span>
-        </div>
-      )}
+      {/* v121: "Chapter one · Meeting people · 0 of 12 stops" was the route's
+          own count again, in different words, on the same screen. Gone. */}
 
       {/* 3 — what that work has bought them so far. */}
       {stops.length > 0 && (
@@ -1406,6 +1388,9 @@ function ScriptChapterZero({ pack, lang, appState, onNavigate }) {
   // v107: after a failed attempt the letter lessons ARE the chapter, so they
   // start open, and the test stops being the first thing it says.
   const attempted = hasAttemptedScript(appState, pack.code);
+  // v121: someone who told sign-up they can't read the script is led to the
+  // letters, not offered "Already read it?" as the big button.
+  const cantRead = appState?.startingPoint?.[pack.code]?.reads === "no";
   const [open, setOpen] = useState(attempted);
   if (!hasScriptCourse(pack)) return null;
 
@@ -1466,14 +1451,36 @@ function ScriptChapterZero({ pack, lang, appState, onNavigate }) {
       </div>
 
       {/* The exam first, and said plainly. Someone who reads already should not
-          have to scroll past six letter lessons to find the way out. */}
-      <button
-        className="btn-premium"
-        style={{ marginTop: 14 }}
-        onClick={() => onNavigate("scriptexam")}
-      >
-        {attempted ? "Take the reading test again →" : "Already read it? Take the 2-minute test →"}
-      </button>
+          have to scroll past six letter lessons to find the way out.
+          v121: unless they've said they can't read it — then the letters come
+          first, and the test is the small way out. */}
+      {cantRead && !attempted ? (
+        <>
+          <button
+            className="btn-premium"
+            style={{ marginTop: 14 }}
+            data-testid="script-learn-first"
+            onClick={() => {
+              const next = stops.find((st) => !visited[st.id]) || stops[0];
+              onNavigate("alphabet", next ? { lesson: next.id } : undefined);
+            }}
+          >
+            {doneCount ? `Carry on learning the letters · ${doneCount} of ${stops.length}` : `Learn to read it · ${stops.length} short step${stops.length === 1 ? "" : "s"}`}
+          </button>
+          <button className="quiet-link" style={{ display: "block", margin: "10px auto 0" }} data-testid="script-test-instead"
+            onClick={() => onNavigate("scriptexam")}>
+            Already read it? Take the 2-minute test
+          </button>
+        </>
+      ) : (
+        <button
+          className="btn-premium"
+          style={{ marginTop: 14 }}
+          onClick={() => onNavigate("scriptexam")}
+        >
+          {attempted ? "Take the reading test again →" : "Already read it? Take the 2-minute test →"}
+        </button>
+      )}
 
       <button
         onClick={() => setOpen((o) => !o)}
@@ -1484,7 +1491,7 @@ function ScriptChapterZero({ pack, lang, appState, onNavigate }) {
           textAlign: "center",
         }}
       >
-        {open ? "Hide" : "Or learn it"} · {stops.length} step{stops.length === 1 ? "" : "s"}
+        {open ? "Hide" : cantRead ? "Show the steps" : "Or learn it"} · {stops.length} step{stops.length === 1 ? "" : "s"}
         {doneCount ? ` · ${doneCount} done` : ""} {open ? "▲" : "▼"}
       </button>
 
@@ -1815,12 +1822,15 @@ function PathChooser({ onPick }) {
 // v73 — the fluency score and the missions door, on the home screen where the
 // learner can see whether any of this is working.
 // ---------------------------------------------------------------------------
-function FluencyStrip({ profile, lang, onNavigate }) {
+function FluencyStrip({ profile, lang, onNavigate, aiOff = false }) {
   const f = computeFluency(profile);
   const passed = Object.values(profile?.missions || {}).filter((m) => m.passed).length;
+  // v121: with the AI off there's no missions card, and with no score yet the
+  // fluency card is an empty counter — then there's nothing to show.
+  if (f.overall === null && aiOff) return null;
 
   return (
-    <div className="home-strip">
+    <div className={`home-strip${aiOff ? " home-strip-one" : ""}`}>
       <button className="strip-card" onClick={() => onNavigate("fluency")}>
         <span className="strip-value">
           {f.overall === null ? "—" : f.overall}
@@ -1834,7 +1844,8 @@ function FluencyStrip({ profile, lang, onNavigate }) {
         </span>
       </button>
 
-      <button className="strip-card" onClick={() => onNavigate("missions")}>
+      {/* v121: missions are AI role-plays — no "0/10" while the AI is off. */}
+      {!aiOff && <button className="strip-card" onClick={() => onNavigate("missions")} data-testid="missions-strip">
         <span className="strip-value">{passed}<span className="strip-of">/{MISSION_COUNT}</span></span>
         <span className="strip-label">Missions passed</span>
         <span className="strip-sub">
@@ -1842,7 +1853,7 @@ function FluencyStrip({ profile, lang, onNavigate }) {
             ? `Real situations, in ${lang.name}, with a pass mark`
             : "Conversations you can now get through"}
         </span>
-      </button>
+      </button>}
     </div>
   );
 }

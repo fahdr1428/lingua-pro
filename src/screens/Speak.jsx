@@ -304,7 +304,7 @@ function SpeakIntro({ lang, langCode, guide, micSupported, count, ready, onStart
           {guide ? <GuideMark code={langCode} size={64} /> : null}
         </div>
         <h2 className="intro-title">
-          {count} things to say out loud
+          {count === 1 ? "One thing" : `${count} things`} to say out loud
         </h2>
         <p className="intro-sub">
           I'll ask, you answer in {lang.name}. Say it however it comes out —

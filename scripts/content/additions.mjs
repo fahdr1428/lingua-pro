@@ -1,4 +1,8 @@
 // =============================================================================
+// v121: تھکا ہوا, थका हुआ and ख़ुश were removed from this list — each was a word
+// the pack already had (تھکا, थका, खुश) entered again. Their examples moved to
+// the words that stayed. validate-vocab now rejects both kinds of repeat.
+// =============================================================================
 // additions.mjs (v86) — new vocabulary, merged by scripts/merge-vocab.mjs.
 //
 // TWO GAPS, CHOSEN FROM THE DATA RATHER THAN FROM TASTE.
@@ -61,8 +65,6 @@ export const ADDITIONS = {
       note: "Borrowed from English and widely used. The precise terms exist but vary; this is what most people say.",
       examples: [{ native: "میرا کزن آیا ہے", translit: "mera cousin aaya hai", translation: "My cousin has come" }] },
 
-    { unit: "u11", category: "Feelings", lemma: "تھکا ہوا", translit: "thaka hua", translation: "tired", difficulty: 2,
-      examples: [{ native: "میں تھکا ہوا ہوں", translit: "main thaka hua hoon", translation: "I am tired" }] },
     { unit: "u5", category: "Feelings", lemma: "بھوکا", translit: "bhooka", translation: "hungry", difficulty: 2,
       examples: [{ native: "مجھے بھوک لگی ہے", translit: "mujhe bhook lagi hai", translation: "I am hungry" }] },
     { unit: "u5", category: "Feelings", lemma: "پیاسا", translit: "pyaasa", translation: "thirsty", difficulty: 2,
@@ -135,14 +137,10 @@ export const ADDITIONS = {
     { unit: "u3", category: "Family", lemma: "नानी", translit: "nani", translation: "grandmother (mother's mother)", difficulty: 1,
       examples: [{ native: "नानी का घर पास है", translit: "nani ka ghar paas hai", translation: "Grandmother's house is nearby" }] },
 
-    { unit: "u9", category: "Feelings", lemma: "थका हुआ", translit: "thaka hua", translation: "tired", difficulty: 2,
-      examples: [{ native: "मैं थका हुआ हूँ", translit: "main thaka hua hoon", translation: "I am tired" }] },
     { unit: "u9", category: "Feelings", lemma: "भूखा", translit: "bhookha", translation: "hungry", difficulty: 2,
       examples: [{ native: "मुझे भूख लगी है", translit: "mujhe bhookh lagi hai", translation: "I am hungry" }] },
     { unit: "u5", category: "Feelings", lemma: "प्यासा", translit: "pyaasa", translation: "thirsty", difficulty: 2,
       examples: [{ native: "क्या तुम प्यासे हो?", translit: "kya tum pyaase ho?", translation: "Are you thirsty?" }] },
-    { unit: "u9", category: "Feelings", lemma: "ख़ुश", translit: "khush", translation: "happy", difficulty: 1,
-      examples: [{ native: "मैं बहुत ख़ुश हूँ", translit: "main bahut khush hoon", translation: "I am very happy" }] },
     { unit: "u9", category: "Feelings", lemma: "उदास", translit: "udaas", translation: "sad", difficulty: 2,
       examples: [{ native: "वह आज उदास है", translit: "vah aaj udaas hai", translation: "She is sad today" }] },
     { unit: "u9", category: "Feelings", lemma: "बीमार", translit: "beemar", translation: "ill, unwell", difficulty: 2,

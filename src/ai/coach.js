@@ -27,40 +27,10 @@ export class CoachError extends Error {
   }
 }
 
-let probe = null; // cached promise: { configured, model }
-
-/**
- * Is the AI coach available on this deployment? Asked once per page load.
- * Resolves { configured: false } on any failure — a probe that can't complete
- * means the feature can't be offered, which is the same outcome as unconfigured.
- */
-export function probeCoach() {
-  if (probe) return probe;
-  probe = (async () => {
-    // v118: "couldn't reach the server" (offline, timed out) is not the same
-    // answer as "the server says no". The first isn't kept for the page load
-    // and is reported as unreachable, so nobody offline is told the AI
-    // "isn't set up".
-    let res;
-    try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 6000);
-      res = await fetch(ENDPOINT, { method: "GET", signal: ctl.signal });
-      clearTimeout(t);
-    } catch {
-      probe = null;
-      return { configured: false, unreachable: true };
-    }
-    if (!res.ok) return { configured: false };
-    try {
-      const data = await res.json();
-      return { configured: !!data.configured, model: data.model || null };
-    } catch {
-      return { configured: false };
-    }
-  })();
-  return probe;
-}
+// v121: the availability probe lives in aiStatus.js, so the app shell can ask
+// at start-up (to hide AI-only tabs) without this whole client in the first
+// download. Re-exported here so nothing that imports it from here changes.
+export { probeCoach } from "./aiStatus.js";
 
 /** Forget the cached probe — used after a config change in dev. */
 export function resetCoachProbe() {

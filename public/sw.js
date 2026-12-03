@@ -65,7 +65,8 @@
 
 // Bumped on every release that changes the shell. Old caches are deleted on
 // activate, so this is also how a bad cache gets cleaned up in the field.
-const VERSION = "v82";
+// v121: new icons (dark, with a maskable safe zone) and manifest colours.
+const VERSION = "v121";
 const SHELL = `zaban-shell-${VERSION}`;
 
 // DELIBERATELY UNVERSIONED, and this is load-bearing — see "the stale tab

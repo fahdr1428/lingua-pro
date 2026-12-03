@@ -16,7 +16,7 @@
 //   the learner's answer to be helpful. The notice waits.
 // =============================================================================
 
-import { LANGUAGES } from "./data/registry.js";
+import { hasRecording } from "./data/audioIndex.js";
 
 let registration = null;
 const listeners = new Set();
@@ -90,13 +90,20 @@ export async function isReadyOffline() {
 export function audioUrlsFor(pack) {
   const code = pack?.code;
   if (!code) return [];
-  // Mirror tts.js exactly: the folder is the base of the TTS code, so "ur-PK"
-  // and "ur" both live in /audio/ur. Guessing differently here would download
-  // 177 files into a directory that doesn't exist and report it as a failure.
-  const dir = (LANGUAGES[code]?.ttsCode || code).split("-")[0];
+  // v121 — ONLY THE RECORDINGS THAT EXIST, WHERE THEY ARE.
+  //   · Every word used to be requested, recording or not: Urdu has none, so
+  //     "Take Urdu on a plane" asked for 264 files that 404 and then said
+  //     there was nothing to save. audioIndex.js knows which ids have one.
+  //   · The folder is the word id's own prefix, as tts.js plays it (v107).
+  //     This used the voice code's, so Pidgin (en-NG) looked in /audio/en.
   return (pack.vocab || [])
-    .filter((v) => v.id && !v.custom)
-    .map((v) => `/audio/${dir}/${v.id}.mp3`);
+    .filter((v) => v.id && !v.custom && hasRecording(code, v.id))
+    .map((v) => `/audio/${String(v.id).split("_")[0]}/${v.id}.mp3`);
+}
+
+/** Does this language have any recordings to save? */
+export function hasRecordings(pack) {
+  return audioUrlsFor(pack).length > 0;
 }
 
 /**

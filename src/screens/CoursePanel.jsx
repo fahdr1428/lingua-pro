@@ -29,7 +29,7 @@ const DRILL_LABEL = {
  * action: a session made only of that skill's exercise types. Otherwise the
  * nearest screen, as before.
  */
-export function skillAction(skill, code, drills = null) {
+export function skillAction(skill, code, drills = null, { aiOff = false } = {}) {
   if (drills?.includes(skill) && DRILL_LABEL[skill]) {
     return { label: DRILL_LABEL[skill], screen: "lesson", params: { mode: "skill", filter: { skill } }, drill: true };
   }
@@ -40,7 +40,11 @@ export function skillAction(skill, code, drills = null) {
       ? { label: "Read a short passage", screen: "reading", params: {} }
       : { label: "Build sentences", screen: "sentencelab", params: {} };
     case "grammar": return { label: "Open the grammar lessons", screen: "grammar", params: {} };
-    case "interaction": return { label: "Try a real-world mission", screen: "missions", params: {} };
+    // v121: missions are AI role-plays; while the AI is off, the scripted
+    // conversations (which work offline) are the way to practise.
+    case "interaction": return aiOff
+      ? { label: "Practise a conversation", screen: "conversations", params: {} }
+      : { label: "Try a real-world mission", screen: "missions", params: {} };
     case "writing":
     case "vocabulary":
     default: return { label: "Write words from memory", screen: "lesson", params: { mode: "recall" } };
@@ -82,12 +86,14 @@ export function useSkills(engine, deps = [], pack = null) {
  * and conversation, the screens that practise them. A skill with nothing to
  * practise on yet has no action and is drawn as a plain row.
  */
-export function skillActions(code, drills = [], learned = 0) {
+export function skillActions(code, drills = [], learned = 0, { aiOff = false } = {}) {
   const out = {};
   for (const s of SKILLS) {
-    if (drills.includes(s)) out[s] = skillAction(s, code, drills);
+    if (drills.includes(s)) out[s] = skillAction(s, code, drills, { aiOff });
     else if (s === "speaking" && learned >= 3) out[s] = { label: "Speaking session", screen: "lesson", params: { mode: "speak" } };
-    else if (s === "interaction" && learned >= 3) out[s] = { label: "Real-world missions", screen: "missions", params: {} };
+    else if (s === "interaction" && learned >= 3) out[s] = aiOff
+      ? { label: "Practise a conversation", screen: "conversations", params: {} }
+      : { label: "Real-world missions", screen: "missions", params: {} };
   }
   return out;
 }
@@ -134,7 +140,7 @@ export function SkillBars({ profile, compact = false, actions = null, onPractise
   );
 }
 
-export function CoursePanel({ course, engine, pack, stats, onNavigate }) {
+export function CoursePanel({ course, engine, pack, stats, onNavigate, aiOff = false }) {
   const lang = LANGUAGES[pack.code] || {};
   const skills = useSkills(engine, [stats], pack);
   const full = course.full;
@@ -144,8 +150,8 @@ export function CoursePanel({ course, engine, pack, stats, onNavigate }) {
   const finishedModules = standing.filter((m) => m.finished).length;
   const currentIdx = next ? next.module.index : full.modules.length - 1;
   const focus = skills?.profile?.focus || null;
-  const action = focus ? skillAction(focus, pack.code, skills?.drills) : null;
-  const actions = skills ? skillActions(pack.code, skills.drills, stats?.learned || 0) : null;
+  const action = focus ? skillAction(focus, pack.code, skills?.drills, { aiOff }) : null;
+  const actions = skills ? skillActions(pack.code, skills.drills, stats?.learned || 0, { aiOff }) : null;
   const tappable = !!actions && Object.keys(actions).length > 0;
 
   const allIds = full.modules.flatMap((m) => m.items);
@@ -180,7 +186,9 @@ export function CoursePanel({ course, engine, pack, stats, onNavigate }) {
           : <>Every module done — {finishedModules} of {full.modules.length}</>}
       </div>
 
-      {stages && (
+      {/* v121: only once something has started — "264 not started" alone
+          was one more number on a new learner's Home. */}
+      {stages && ["secure", "application", "recall", "knowledge", "introduced"].some((st) => stages[st] > 0) && (
         <div className="zs-stages" data-testid="word-stages">
           {["secure", "application", "recall", "knowledge", "introduced"].map((st) =>
             stages[st] ? (

@@ -797,6 +797,11 @@
           "native": "मैं खुश हूँ",
           "translation": "I am happy",
           "translit": "main khush hoon"
+        },
+        {
+          "native": "मैं बहुत खुश हूँ",
+          "translit": "main bahut khush hoon",
+          "translation": "I am very happy"
         }
       ],
       "frequencyRank": 44
@@ -815,6 +820,11 @@
           "native": "मैं थका हूँ",
           "translation": "I am tired",
           "translit": "main thaka hoon"
+        },
+        {
+          "native": "मैं थका हुआ हूँ",
+          "translit": "main thaka hua hoon",
+          "translation": "I am tired"
         }
       ],
       "frequencyRank": 112
@@ -3143,23 +3153,6 @@
       ]
     },
     {
-      "id": "hi_0158",
-      "unit": "u9",
-      "lemma": "थका हुआ",
-      "translit": "thaka hua",
-      "translation": "tired",
-      "category": "Feelings",
-      "difficulty": 2,
-      "frequencyRank": 158,
-      "examples": [
-        {
-          "native": "मैं थका हुआ हूँ",
-          "translit": "main thaka hua hoon",
-          "translation": "I am tired"
-        }
-      ]
-    },
-    {
       "id": "hi_0159",
       "unit": "u5",
       "lemma": "प्यासा",
@@ -3173,23 +3166,6 @@
           "native": "क्या तुम प्यासे हो?",
           "translit": "kya tum pyaase ho?",
           "translation": "Are you thirsty?"
-        }
-      ]
-    },
-    {
-      "id": "hi_0160",
-      "unit": "u9",
-      "lemma": "ख़ुश",
-      "translit": "khush",
-      "translation": "happy",
-      "category": "Feelings",
-      "difficulty": 1,
-      "frequencyRank": 160,
-      "examples": [
-        {
-          "native": "मैं बहुत ख़ुश हूँ",
-          "translit": "main bahut khush hoon",
-          "translation": "I am very happy"
         }
       ]
     },

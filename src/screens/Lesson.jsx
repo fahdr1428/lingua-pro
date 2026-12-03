@@ -15,12 +15,18 @@ import { SPEAK_MODE, speakingLevel } from "../engine/speaking.js";
 import { sayNow, speakingSummary, crossedMilestone, milestoneLine, memoryLine } from "../engine/encourage.js";
 import { reviewForecast, forecastLine, guessLine } from "../engine/guideLines.js";
 import { dialectForm, acceptedForms, regionLabel } from "../data/dialects.js";
-import { explainAnswer } from "../engine/explain.js";
+// v121 — explanations (24KB) and fun facts (11KB) load with a lesson, not with
+// the app: the "Why?" card opens only when tapped, and a fact only shows on the
+// results screen. Kept out of the first download (validate-content-index).
+let explainModule = null;
+const loadExplain = () => import("../engine/explain.js").then((m) => (explainModule = m)).catch(() => null);
+const loadFunFacts = () => import("../data/funFacts.js").catch(() => null);
 import { getCharacter, getCelebration } from "../data/characters.js";
 import { GuideSays } from "../ui/GuideMark.jsx";
+import { DailyGoalPicker } from "../ui/DailyGoalPicker.jsx";
+import { goalFor, goalMinutesLabel } from "../engine/dailyGoal.js";
 import { InContext } from "../ui/InContext.jsx";
 import { isRecognitionSupported, startListening, judge, displayScore, BAND } from "../audio/speech.js";
-import { pickFunFact } from "../data/funFacts.js";
 import { goalCategoryOrder } from "../data/goals.js";
 
 // Zaban — the pieces only a structured lesson ("guided" mode) shows. They load
@@ -125,6 +131,8 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
   const [inRecovery, setInRecovery] = useState(false); // v63: currently in the "let's nail these" round
   const [reaction, setReaction] = useState(null);  // tutor's in-lesson interjection
   const [showExplain, setShowExplain] = useState(false);
+  const [explainLoaded, setExplainLoaded] = useState(!!explainModule);
+  useEffect(() => { if (!explainModule) loadExplain().then((m) => m && setExplainLoaded(true)); }, []);
   const [correctCount, setCorrectCount] = useState(0);
   const [missedItems, setMissedItems] = useState([]); // items answered wrong (for review)
   const [streakInLesson, setStreakInLesson] = useState(0); // consecutive correct in this lesson
@@ -886,7 +894,7 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
     >
       <button onClick={() => onNavigate("home")} aria-label="Leave the lesson" style={{ background: "transparent", border: "none", color: "var(--text-dim)", fontSize: 22, cursor: "pointer" }}>✕</button>
       <div style={{ flex: 1, margin: "0 16px" }}>
-        <ProgressBar value={idx + (feedback ? 1 : 0)} max={session.exercises.length} />
+        <ProgressBar value={idx + (feedback ? 1 : 0)} max={session.exercises.length} label="Lesson progress" />
         {session.guided && exercise?.phase && (
           <React.Suspense fallback={null}>
             <PhaseStrip phases={session.guided.phases} current={exercise.phase} />
@@ -1344,7 +1352,7 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
                 {exercise.tiles.map((t, i) => {
                   const chosen = fixTile === i;
                   const isWrong = feedback && i === exercise.wrongIndex;
-                  const tl = isNonLatin ? (wordTranslit[t] || wordTranslit[t.replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, "")]) : null;
+                  const tl = isNonLatin ? (exercise.tileTranslit?.[t] || wordTranslit[t] || wordTranslit[t.replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, "")]) : null;
                   return (
                     <button key={i} type="button"
                       className={`fix-tile${chosen ? " fix-tile-on" : ""}${isWrong ? " fix-tile-wrong" : ""}`}
@@ -1397,7 +1405,12 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
               {/* Pronunciation of the prompt words (READING AID — no meaning).
                   Helps learners who can't yet read the script know what they
                   are being asked to complete. The blank stays a blank. */}
-              {isNonLatin && (() => {
+              {isNonLatin && exercise.sentenceTranslit && (
+                <div style={{ fontSize: 14, color: "var(--accent-text)", fontStyle: "italic", marginTop: 8, direction: "ltr" }} data-testid="gap-translit">
+                  {exercise.sentenceTranslit}
+                </div>
+              )}
+              {isNonLatin && !exercise.sentenceTranslit && (() => {
                 const parts = String(exercise.sentence).split(/\s+/).filter(Boolean);
                 const pron = parts
                   .map((p) => (p.includes("____") ? "____" : (wordTranslit[p] || null)))
@@ -1852,13 +1865,15 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
                     }}
                   >
                     <span style={{ fontSize: 18, fontFamily: lang.rtl ? '"Noto Naskh Arabic", serif' : "inherit" }}>{w}</span>
-                    {isNonLatin && wordTranslit[w] && (
-                      <span style={{ fontSize: 11, color: "var(--text-dim)", fontWeight: 600 }}>{wordTranslit[w]}</span>
+                    {/* v121: the exercise's own romanisation per tile first — whole
+                        phrases ("khuda hafiz") are one tile now. */}
+                    {isNonLatin && (exercise.tileTranslit?.[w] || wordTranslit[w]) && (
+                      <span style={{ fontSize: 11, color: "var(--text-dim)", fontWeight: 600 }}>{exercise.tileTranslit?.[w] || wordTranslit[w]}</span>
                     )}
                   </button>
                 ))}
               </div>
-              <div style={{ marginTop: 16, display: "flex", flexWrap: "wrap", gap: 8, direction: lang.rtl ? "rtl" : "ltr" }}>
+              <div data-bank="" style={{ marginTop: 16, display: "flex", flexWrap: "wrap", gap: 8, direction: lang.rtl ? "rtl" : "ltr" }}>
                 {exercise.bank.map((w, i) => {
                   // Hide bank items already used (handle duplicates by index)
                   const usedIndices = [];
@@ -1885,8 +1900,8 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
                       }}
                     >
                       <span style={{ fontSize: 18, fontWeight: 700, fontFamily: lang.rtl ? '"Noto Naskh Arabic", serif' : "inherit" }}>{w}</span>
-                      {isNonLatin && wordTranslit[w] && (
-                        <span style={{ fontSize: 11, opacity: 0.85, fontWeight: 600 }}>{wordTranslit[w]}</span>
+                      {isNonLatin && (exercise.tileTranslit?.[w] || wordTranslit[w]) && (
+                        <span data-tile-translit="" style={{ fontSize: 11, opacity: 0.85, fontWeight: 600 }}>{exercise.tileTranslit?.[w] || wordTranslit[w]}</span>
                       )}
                     </button>
                   );
@@ -2067,13 +2082,13 @@ export function Lesson({ engine, pack, appState, setAppState, params, onNavigate
               </Card>
 
               {/* Expanded explanation card */}
-              {showExplain && (() => {
+              {showExplain && explainLoaded && explainModule && (() => {
                 const userGiven = exercise.type === EXERCISE.TAP_WORDS || exercise.type === EXERCISE.BUILD_SENTENCE
                   ? tapped.join(" ")
                   : exercise.type === EXERCISE.TYPE_TRANSLATION || exercise.type === EXERCISE.RECALL_WRITE
                   ? typed
                   : picked;
-                const exp = explainAnswer(exercise, userGiven, pack.code, {
+                const exp = explainModule.explainAnswer(exercise, userGiven, pack.code, {
                   correct: feedback === "correct",
                   options: exercise.options || null,
                   vocab: pack.vocab,
@@ -2255,11 +2270,17 @@ function Result({ data, pack, appState, setAppState, onNavigate, missedItems = [
 
   // v27: pick a culturally true fun fact, stable across re-renders.
   // Avoids facts shown in recent lessons so it feels fresh.
-  const funFact = useMemo(() => {
-    try {
-      const recent = (appState?.recentFunFacts?.[pack.code]) || [];
-      return pickFunFact(pack.code, recent);
-    } catch { return null; }
+  const [funFact, setFunFact] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadFunFacts().then((m) => {
+      if (!live || !m) return;
+      try {
+        const recent = (appState?.recentFunFacts?.[pack.code]) || [];
+        setFunFact(m.pickFunFact(pack.code, recent));
+      } catch { /* no fact is fine */ }
+    });
+    return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pack.code]);
 
@@ -2301,6 +2322,13 @@ function Result({ data, pack, appState, setAppState, onNavigate, missedItems = [
   };
   const celeb = celebrations[tier];
   const guideLine = getCelebration(pack.code, tier);
+  const [goalJustSet, setGoalJustSet] = useState(false);
+  // Asked ONCE: shown on this results screen, and recorded as asked whether or
+  // not a goal is picked — Regular stands until they choose (Settings too).
+  const [askingGoal] = useState(() => !appState.goalAsked && !isExam);
+  useEffect(() => {
+    if (askingGoal && setAppState) setAppState((s) => (s.goalAsked ? s : { ...s, goalAsked: true }));
+  }, [askingGoal, setAppState]);
   const [shareNote, setShareNote] = useState("");
 
   async function shareResult() {
@@ -2348,6 +2376,21 @@ function Result({ data, pack, appState, setAppState, onNavigate, missedItems = [
               <div className="guide-bubble-next" data-testid="review-forecast">{forecastLine(data.forecast)}</div>
             )}
           </GuideSays>
+        )}
+
+        {/* v121 — the daily goal, asked once, after the first lesson (it used
+            to be a sign-up step before the learner had seen a single word). */}
+        {askingGoal && (
+          <div className="g-card goal-ask" data-testid="goal-ask">
+            <GuideSays code={pack.code} size={40} mood="happy" className="guide-says-sm">
+              How much time a day would you like to give this? Until you choose, it's about {goalFor(appState.dailyGoalXp).mins} minutes. You can change it any time in Settings.
+            </GuideSays>
+            <DailyGoalPicker value={goalFor(appState.dailyGoalXp).xp} onPick={(xp) => {
+              setGoalJustSet(true);
+              setAppState((s) => ({ ...s, dailyGoalXp: xp, goalAsked: true }));
+            }} />
+            {goalJustSet && <div className="goal-ask-done" data-testid="goal-ask-done">{goalMinutesLabel(appState.dailyGoalXp)}. Home's ring counts towards it.</div>}
+          </div>
         )}
 
         {/* Zaban — feedback on each of the lesson's objectives. */}

@@ -47,6 +47,13 @@ const meanings = (t) => String(t || "").replace(/\([^)]*\)/g, " ").split(/[,;/]|
   .map((m) => m.toLowerCase().replace(/\s+/g, " ").trim().replace(/^(to|the|a|an) /, "")).filter(Boolean);
 // Arabic-script vowel marks don't make a different word: جوعان and جَوعان are one.
 const HARAKAT = /[\u064B-\u065F\u0670]/g;
+// v121 — nor does a nukta: Hindi had खुश and ख़ुश ("happy") as two words. The
+// dot is a spelling choice for a borrowed sound, not a different word. (Only
+// the nukta: Vietnamese and Yoruba tone marks DO make different words.)
+const NUKTA = /[\u093C\u09BC\u0A3C\u0ABC\u0B3C]/g;
+const bareLemma = (l) => String(l).normalize("NFD").replace(NUKTA, "").normalize("NFC").replace(HARAKAT, "").trim();
+const tokensOfLemma = (l) => bareLemma(l).toLowerCase().replace(/[.,!?¿¡؟،]/g, " ").split(/\s+/).filter(Boolean);
+const sameGloss = (a, b) => meanings(a).join("|") === meanings(b).join("|");
 
 // v109 — a word filed under ANOTHER topic's unit. The v86 kinship batch went
 // into "Numbers 1-10" in nine packs (it meant the Family unit and wrote u4),
@@ -54,6 +61,10 @@ const HARAKAT = /[\u064B-\u065F\u0670]/g;
 // worried went into "Food & Drink". Only these named topics are checked —
 // verbs are spread across units on purpose, so each has something to make
 // sentences with — and hungry/thirsty belong with food.
+// Languages whose every word has a "say it like" guide. Add a language here
+// once it's complete, so it can't slip back.
+const SAY_IT_LIKE_COMPLETE = new Set(["ur"]);
+
 const TOPIC_UNIT = { Family: /family/i, Feelings: /feeling/i, Numbers: /number/i, Weather: /weather/i, Food: /food/i, Colors: /colou?r/i, Body: /body/i, Time: /\btime\b/i };
 const FITS_ELSEWHERE = { Feelings: { Food: /hung|thirst/i } };
 
@@ -64,6 +75,25 @@ function checkLanguage(code) {
   const script = SCRIPTS[code];
   const unitIds = new Set((d.units || []).map((u) => u.id));
   const ids = new Set(), lemmas = new Map();
+
+  // v121 — a word and a phrase built on it, glossed the same, are one thing
+  // taught twice: Urdu had تھکا and تھکا ہوا, both just "tired". (A phrase that
+  // means something more — مہربانی "please, kindness" and مہربانی کرکے
+  // "please" — has a gloss of its own and is not reported.)
+  {
+    const words = (d.vocab || []).filter((w) => w.lemma && w.translation && !w.custom);
+    for (const a of words) {
+      const ta = tokensOfLemma(a.lemma);
+      for (const b of words) {
+        if (a === b) continue;
+        const tb = tokensOfLemma(b.lemma);
+        if (tb.length <= ta.length || !ta.every((t, i) => tb[i] === t)) continue;
+        if (sameGloss(a.translation, b.translation)) {
+          errors.push(`${b.id} "${b.lemma}" is ${a.id} "${a.lemma}" with more words and the same meaning ("${a.translation}") — the same thing taught twice`);
+        }
+      }
+    }
+  }
 
   for (const w of d.vocab || []) {
     const at = w.id || w.lemma || "(unknown)";
@@ -83,6 +113,10 @@ function checkLanguage(code) {
       errors.push(`${at} ("${w.lemma}"): not in ${script.name}`);
     }
 
+    // v121 — Urdu's "say it like" guide is complete (an outside review found
+    // 105 of 264 missing, 17 of the 27 family words among them); keep it so.
+    if (SAY_IT_LIKE_COMPLETE.has(code) && !w.pronunciation) errors.push(`${at} "${w.translit || w.lemma}": no "say it like" guide (pronunciation) — ${code} has one for every word`);
+
     if (!w.unit) errors.push(`${at}: missing unit`);
     else if (unitIds.size && !unitIds.has(w.unit)) {
       warnings.push(`${at}: unit "${w.unit}" not defined in units[]`);
@@ -93,7 +127,7 @@ function checkLanguage(code) {
       // contrastive: Essen (food) and essen (to eat) are different words, as
       // are Sie (you, formal) and sie (she). Folding case would report both
       // pairs as duplicates and be wrong about it.
-      const bare = w.lemma.replace(HARAKAT, "").trim();
+      const bare = bareLemma(w.lemma);
       const k = code === "de" ? bare : bare.toLowerCase();
       const other = lemmas.get(k);
       if (other) {
