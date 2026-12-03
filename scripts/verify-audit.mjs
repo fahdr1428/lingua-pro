@@ -115,8 +115,7 @@ console.log("\n=== sign-up asks where to start ===");
   await page.locator("[data-testid=hears-none]").click();
   await cont.click();
   await page.waitForTimeout(400);
-  await page.locator("button", { hasText: /^Continue$/ }).click();
-  await page.waitForTimeout(400);
+  // v121: no goal step — the daily goal is asked after the first lesson.
   const warn = await page.locator(".legal-warn").innerText().catch(() => "");
   if (warn) expect(!/COMPLIANCE|Development build|\.js\b/.test(warn), "the draft-policy note has no developer notes", `the policy note shows developer notes: "${warn.slice(0, 80)}"`);
   await page.locator(".ai-check input").nth(0).check();
@@ -130,7 +129,9 @@ console.log("\n=== sign-up asks where to start ===");
     await b.click(); cards++;
     await page.waitForTimeout(450);
   }
-  expect(cards === 3, "the tour is three cards", `the tour took ${cards} cards`);
+  // v121: no tour — the guide opens and closes each lesson, which is what the
+  // three cards were explaining (verify-v121 counts the taps to the first word).
+  expect(cards === 0, "no tour: sign-up goes straight to Home", `a tour of ${cards} cards stood between sign-up and Home`);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lingua:app") || "{}"));
   expect(saved.startingPoint?.ur?.hears === "none" && saved.startingPoint?.ur?.reads === "no",
     "the answers are saved", `startingPoint saved as ${JSON.stringify(saved.startingPoint)}`);

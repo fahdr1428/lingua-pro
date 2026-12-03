@@ -242,8 +242,19 @@ async function runUnconfigured() {
   })));
   await page.reload();
   await page.waitForTimeout(1400);
-  await page.locator(".home-strip .strip-card").nth(1).click();
-  await page.waitForTimeout(800);
+  // v121: while the AI isn't set up, Missions isn't offered at all — no tab,
+  // no strip on Home (a reviewer found one of five tabs a greyed-out dead end).
+  const tabs = await page.evaluate(() => [...document.querySelectorAll(".bottom-nav button, .side-rail button")].map((b) => (b.getAttribute("aria-label") || b.innerText || "").trim()));
+  check("no Missions tab while the AI isn't set up", !tabs.some((t) => /missions/i.test(t)), tabs.join(", "));
+  check("no missions strip on Home while the AI isn't set up", (await page.locator("[data-testid=missions-strip]").count()) === 0);
+  // Reached anyway (an old history entry), the screen still explains itself.
+  const openScreen = async (name) => {
+    await page.evaluate((n) => sessionStorage.setItem("lingua:nav", JSON.stringify({ stack: [{ screen: "home" }, { screen: n }], index: 0 })), name);
+    await page.reload(); await page.waitForTimeout(1400);
+    await page.evaluate(() => { history.pushState({ linguaIndex: 1 }, ""); history.pushState({ linguaIndex: 99 }, ""); history.back(); });
+    await page.waitForTimeout(1400);
+  };
+  await openScreen("missions");
 
   check("missions explains why it can't run instead of failing silently",
     await page.locator(".result-locked").isVisible());
@@ -251,11 +262,7 @@ async function runUnconfigured() {
     await page.locator(".mission-card").first().isDisabled());
   check("the custom-scenario door is hidden when it can't work",
     (await page.locator(".mission-card-custom").count()) === 0);
-  check("the fluency screen still works without an API key", true);
-  await page.locator(".speak-close").click();
-  await page.waitForTimeout(400);
-  await page.locator(".home-strip .strip-card").first().click();
-  await page.waitForTimeout(500);
+  await openScreen("fluency");
   check("fluency renders with no coach configured", await page.locator(".fluency-hero").isVisible());
   check("no crashes on the unconfigured path", errors.length === 0, errors.slice(0, 2).join(" | "));
   await browser.close();
@@ -519,12 +526,14 @@ async function runExerciseToggles() {
   await page.locator('button[aria-label="Settings"]').click();
   await page.waitForTimeout(1600);
 
-  const toggles = await page.locator(".ex-toggle").count();
+  // v121: Settings' other on/off rows use the same switch now, so count and
+  // press the ones in the question-types panel.
+  const toggles = await page.locator(".exercise-settings .ex-toggle").count();
   // v113: nine — writing from memory joined the list.
   check("every optional question type has a switch", toggles >= 9, String(toggles));
-  check("they all start on", (await page.locator(".ex-toggle.ex-on").count()) === toggles);
+  check("they all start on", (await page.locator(".exercise-settings .ex-toggle.ex-on").count()) === toggles);
 
-  await page.locator(".ex-toggle").first().click();
+  await page.locator(".exercise-settings .ex-toggle").first().click();
   await page.waitForTimeout(400);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lingua:app") || "{}").disabledExercises);
   check("switching one off is persisted", Array.isArray(saved) && saved.length === 1, JSON.stringify(saved));
@@ -637,8 +646,7 @@ async function runOnboardingGate() {
   await page.locator("[data-testid=reads-little]").click();
   await page.locator("button", { hasText: "Continue" }).click();
   await page.waitForTimeout(400);
-  await page.locator("button", { hasText: "Continue" }).click();
-  await page.waitForTimeout(400);
+  // v121: no goal step — straight to age and terms.
 
   const boxes = page.locator(".ai-check input");
   check("onboarding asks for age and terms before starting", (await boxes.count()) === 2, String(await boxes.count()));
@@ -913,6 +921,11 @@ async function runDecode() {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
 
+  // v121: Home hides the decode door while the AI isn't set up (the app asks
+  // /api/coach once at start-up), so this test says it is.
+  await page.route("**/api/coach", (route) => route.request().method() === "GET"
+    ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ configured: true }) })
+    : route.fulfill({ status: 404, body: "" }));
   let sent = null;
   await page.route("**/api/decode", async (route) => {
     if (route.request().method() === "GET") {
