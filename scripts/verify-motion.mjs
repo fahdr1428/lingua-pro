@@ -40,6 +40,10 @@ const fail = (m) => { console.log("  ✗ " + m); problems++; };
   await page.evaluate((s) => localStorage.setItem("lingua:app", JSON.stringify(s)), seed);
   await page.reload();
   await page.waitForTimeout(1800);
+  // v121: Home's stat strip (and its two bars) is gone; the level bar and the
+  // per-unit bars are on Profile, drawn by the same ProgressBar.
+  await page.locator(".bottom-nav button", { hasText: "Profile" }).click();
+  await page.waitForTimeout(1200);
 
   const bars = await page.evaluate(() => {
     const out = [];
@@ -59,7 +63,7 @@ const fail = (m) => { console.log("  ✗ " + m); problems++; };
     return out;
   });
 
-  if (!bars.length) fail("no progress bars found on Home — nothing was verified");
+  if (!bars.length) fail("no progress bars found on Profile — nothing was verified");
   else {
     console.log(`  ${bars.length} progress bar(s) painted:`);
     for (const b of bars) {
