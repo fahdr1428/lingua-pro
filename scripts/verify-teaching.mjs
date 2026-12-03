@@ -19,8 +19,8 @@
 
 import { chromium } from "playwright";
 import { loadPack } from "./lib/inventory.mjs";
-import { loadCourse } from "../src/engine/guided.js";
-import { fixableFrames, tileCore } from "../src/engine/teach.js";
+import { loadCourse, buildGuidedSession } from "../src/engine/guided.js";
+import { tileCore } from "../src/engine/teach.js";
 import { LANGUAGES } from "../src/data/registry.js";
 
 const BASE = process.env.BASE || "http://localhost:4173";
@@ -59,14 +59,22 @@ async function open(browser, code, stack, width = 414) {
   return { ctx, page, errors };
 }
 
-// The first word lesson in the course with a word that can carry spot-the-mistake.
+// The first word lesson in the course that builds spot-the-mistake. v121: a
+// lesson's sentences are made of words taught by then, so "a word with a
+// fixable sentence" isn't enough — the lesson builder itself is asked, as the
+// browser will run it (no progress: the course order decides what's taught).
 async function lessonWithFix(code) {
   const pack = loadPack(code);
-  const pool = pack.vocab.filter((v) => !v.custom);
-  const byId = new Map(pool.map((v) => [v.id, v]));
   const course = await loadCourse(pack);
+  const seeds = [0.11, 0.37, 0.62, 0.88];
   for (const m of course.modules) for (const l of m.lessons) {
-    if (l.kind !== "task" && l.items.some((id) => byId.get(id) && fixableFrames(byId.get(id), pool).length)) return { pack, lesson: l };
+    if (l.kind === "task") continue;
+    let every = true;
+    for (const r of seeds) {
+      const s = await buildGuidedSession(pack, l.id, { progress: {}, rand: () => r });
+      if (!s?.exercises.some((e) => e.type === "fix_sentence")) { every = false; break; }
+    }
+    if (every) return { pack, lesson: l };
   }
   return { pack, lesson: null };
 }
