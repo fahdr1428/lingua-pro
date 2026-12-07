@@ -23,6 +23,7 @@ import {
   fallbackVoiceFor, speechAvailability,
 } from "./voices.js";
 import { toDevanagari } from "./romanise.js";
+import { spellFor } from "./spellings.js";
 import { hasRecording } from "../data/audioIndex.js";
 
 let mp3AvailabilityCache = new Map(); // 'langCode/wordId' -> true|false (cached HEAD requests)
@@ -152,8 +153,12 @@ function speakWithBrowser(text, langCode, { rate = 0.85, pitch = 1, code, transl
   // No voice for this language. Try the near-language route rather than going
   // silent — silence is indistinguishable from a broken button.
   const fb = fallbackVoiceFor(code);
-  if (fb && translit) {
-    const converted = fb.convert === "devanagari" ? toDevanagari(translit) : translit;
+  if (fb) {
+    // v122: the hand-spelled table first (spellings.js) — converting the
+    // romanisation letter by letter said the wrong word for a fifth of Urdu.
+    const converted = fb.convert === "devanagari"
+      ? spellFor(code, text, translit) || toDevanagari(translit)
+      : translit;
     if (converted) return utter(converted, fb.tag, fb.voice, { rate: rate * 0.95, pitch });
   }
   return Promise.resolve(false);

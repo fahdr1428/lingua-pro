@@ -66,6 +66,8 @@ const HEAVY = {
   // load with a lesson; nothing on the first screen uses them.
   "src/engine/explain.js": "the answer explanations",
   "src/data/funFacts.js": "the fun facts",
+  // v122 — how a Hindi voice spells Urdu: loaded with the Urdu pack.
+  "src/audio/urduDevanagari.js": "the Urdu→Devanagari spellings",
 };
 
 function resolveSpec(from, spec) {

@@ -50,6 +50,7 @@
 // ---------------------------------------------------------------------------
 
 import { romanise, foldVowels, scriptOf } from "./romanise.js";
+import { spellInAnyBook } from "./spellings.js";
 
 function RecognitionCtor() {
   if (typeof window === "undefined") return null;
@@ -398,6 +399,14 @@ export function scoreAttempt(heard, target = {}) {
   const targetForms = [];
   for (const f of forms) {
     addVariants(f, f, (text, form) => targetForms.push({ text, form }));
+  }
+  // v122: Urdu is heard by a Hindi recogniser, which answers in Devanagari.
+  // With the target spelled in Devanagari too (spellings.js), the two meet in
+  // the same script, and romanise the same way — not one from Devanagari and
+  // the other from a hand-typed romanisation.
+  if (target.native && scriptOf(target.native) === "arab" && candidates.some((c) => scriptOf(c) === "deva")) {
+    const deva = spellInAnyBook(target.native, target.translit);
+    if (deva) addVariants(deva, String(target.native), (text, form) => targetForms.push({ text, form }));
   }
 
   // `matchedForm` / `heard` are what the learner is SHOWN. `scoredForm` /

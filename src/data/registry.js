@@ -280,6 +280,19 @@ export async function loadLanguagePack(code) {
     console.warn("extraExamples merge skipped:", e?.message);
   }
 
+  // v122: how a Hindi voice should spell this language's words, for devices
+  // with no voice of its own (spellings.js). Loaded with the pack, not the app.
+  if (code === "ur") {
+    try {
+      const [{ WORDS, BY_ROMAN }, { registerSpellings }] = await Promise.all([
+        import("../audio/urduDevanagari.js"), import("../audio/spellings.js"),
+      ]);
+      registerSpellings("ur", WORDS, BY_ROMAN);
+    } catch (e) {
+      console.warn("Urdu spellings skipped:", e?.message);
+    }
+  }
+
   cache.set(code, pack);
   return pack;
 }

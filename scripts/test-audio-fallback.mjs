@@ -74,8 +74,12 @@ if (!/ur:\s*\{[^}]*hi-IN/.test(voicesSrc)) {
   problems.push("src/audio/voices.js: SPEECH_FALLBACK no longer maps ur -> a hi-IN voice");
 }
 const ttsSrc = readFileSync("src/audio/tts.js", "utf8");
-if (!/if\s*\(fb\s*&&\s*translit\)/.test(ttsSrc)) {
-  problems.push("src/audio/tts.js: speakWithBrowser no longer gates the fallback on translit being present — check by hand whether the logic moved rather than broke");
+// v122: Urdu no longer needs translit — its words are spelled by hand
+// (spellings.js, test-urdu-speech) — but every other fallback language
+// (Punjabi) still goes through the romanisation, so the call sites above
+// still have to pass it.
+if (!/spellFor\(code,\s*text,\s*translit\)\s*\|\|\s*toDevanagari\(translit\)/.test(ttsSrc)) {
+  problems.push("src/audio/tts.js: speakWithBrowser no longer tries the hand-spelled table and then the romanisation — check by hand whether the logic moved rather than broke");
 }
 
 console.log(`\n  audio fallback wiring: ${CALLS.length} speak() call sites checked for translit`);
