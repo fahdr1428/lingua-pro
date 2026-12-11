@@ -1,0 +1,1900 @@
+{
+ "language": "ur",
+ "generatedBy": "scripts/build-urdu-studio.mjs",
+ "words": [
+  {
+   "id": "ur_0003",
+   "word": "ہاں",
+   "translit": "haan",
+   "meaning": "yes",
+   "module": 1
+  },
+  {
+   "id": "ur_0004",
+   "word": "نہیں",
+   "translit": "nahin",
+   "meaning": "no",
+   "module": 1,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0001",
+   "word": "سلام",
+   "translit": "salaam",
+   "meaning": "hello, peace",
+   "module": 1
+  },
+  {
+   "id": "ur_0002",
+   "word": "شکریہ",
+   "translit": "shukriya",
+   "meaning": "thank you",
+   "module": 1,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0005",
+   "word": "خدا حافظ",
+   "translit": "khuda hafiz",
+   "meaning": "goodbye",
+   "module": 1,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0006",
+   "word": "معاف کریں",
+   "translit": "maaf karein",
+   "meaning": "excuse me, sorry",
+   "module": 1
+  },
+  {
+   "id": "ur_0007",
+   "word": "براہ کرم",
+   "translit": "barah-e-karam",
+   "meaning": "please",
+   "module": 1
+  },
+  {
+   "id": "ur_0008",
+   "word": "خوش آمدید",
+   "translit": "khush amdeed",
+   "meaning": "welcome",
+   "module": 1,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0009",
+   "word": "میں",
+   "translit": "main",
+   "meaning": "I, me",
+   "module": 2
+  },
+  {
+   "id": "ur_0010",
+   "word": "آپ",
+   "translit": "aap",
+   "meaning": "you (formal)",
+   "module": 2
+  },
+  {
+   "id": "ur_0012",
+   "word": "ہم",
+   "translit": "hum",
+   "meaning": "we, us",
+   "module": 2
+  },
+  {
+   "id": "ur_0014",
+   "word": "یہ",
+   "translit": "yeh",
+   "meaning": "this",
+   "module": 2
+  },
+  {
+   "id": "ur_0155",
+   "word": "آدمی",
+   "translit": "aadmi",
+   "meaning": "man",
+   "module": 2
+  },
+  {
+   "id": "ur_0156",
+   "word": "عورت",
+   "translit": "aurat",
+   "meaning": "woman",
+   "module": 2,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0157",
+   "word": "کام",
+   "translit": "kaam",
+   "meaning": "work",
+   "module": 2,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0169",
+   "word": "نام",
+   "translit": "naam",
+   "meaning": "name",
+   "module": 2
+  },
+  {
+   "id": "ur_0013",
+   "word": "وہ",
+   "translit": "woh",
+   "meaning": "he, she, they, that",
+   "module": 2
+  },
+  {
+   "id": "ur_0015",
+   "word": "کیا",
+   "translit": "kya",
+   "meaning": "what",
+   "module": 2
+  },
+  {
+   "id": "ur_0011",
+   "word": "تم",
+   "translit": "tum",
+   "meaning": "you (familiar)",
+   "module": 2
+  },
+  {
+   "id": "ur_0016",
+   "word": "کون",
+   "translit": "kaun",
+   "meaning": "who",
+   "module": 2
+  },
+  {
+   "id": "ur_0140",
+   "word": "دل",
+   "translit": "dil",
+   "meaning": "heart",
+   "module": 2,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0141",
+   "word": "سیاہ",
+   "translit": "siyaah",
+   "meaning": "black",
+   "module": 2
+  },
+  {
+   "id": "ur_0142",
+   "word": "سفید",
+   "translit": "safed",
+   "meaning": "white",
+   "module": 2
+  },
+  {
+   "id": "ur_0143",
+   "word": "پیلا",
+   "translit": "peela",
+   "meaning": "yellow",
+   "module": 2
+  },
+  {
+   "id": "ur_0146",
+   "word": "کب",
+   "translit": "kab",
+   "meaning": "when",
+   "module": 2,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0147",
+   "word": "کیوں",
+   "translit": "kyun",
+   "meaning": "why",
+   "module": 2
+  },
+  {
+   "id": "ur_0207",
+   "word": "کون سا",
+   "translit": "kaun sa",
+   "meaning": "which",
+   "module": 2
+  },
+  {
+   "id": "ur_0248",
+   "word": "لوگ",
+   "translit": "log",
+   "meaning": "people",
+   "module": 2
+  },
+  {
+   "id": "ur_0249",
+   "word": "استاد",
+   "translit": "ustaad",
+   "meaning": "teacher",
+   "module": 2
+  },
+  {
+   "id": "ur_0017",
+   "word": "ماں",
+   "translit": "maa",
+   "meaning": "mother",
+   "module": 3
+  },
+  {
+   "id": "ur_0018",
+   "word": "باپ",
+   "translit": "baap",
+   "meaning": "father",
+   "module": 3
+  },
+  {
+   "id": "ur_0021",
+   "word": "دوست",
+   "translit": "dost",
+   "meaning": "friend",
+   "module": 3
+  },
+  {
+   "id": "ur_0019",
+   "word": "بھائی",
+   "translit": "bhai",
+   "meaning": "brother",
+   "module": 3
+  },
+  {
+   "id": "ur_0020",
+   "word": "بہن",
+   "translit": "behen",
+   "meaning": "sister",
+   "module": 3
+  },
+  {
+   "id": "ur_0022",
+   "word": "بچہ",
+   "translit": "bachcha",
+   "meaning": "child",
+   "module": 3
+  },
+  {
+   "id": "ur_0023",
+   "word": "بیٹا",
+   "translit": "beta",
+   "meaning": "son",
+   "module": 3
+  },
+  {
+   "id": "ur_0081",
+   "word": "بیٹی",
+   "translit": "beti",
+   "meaning": "daughter",
+   "module": 3
+  },
+  {
+   "id": "ur_0082",
+   "word": "شوہر",
+   "translit": "shauhar",
+   "meaning": "husband",
+   "module": 3
+  },
+  {
+   "id": "ur_0083",
+   "word": "بیوی",
+   "translit": "biwi",
+   "meaning": "wife",
+   "module": 3
+  },
+  {
+   "id": "ur_0178",
+   "word": "چچا",
+   "translit": "chacha",
+   "meaning": "uncle (father's younger brother)",
+   "module": 3
+  },
+  {
+   "id": "ur_0179",
+   "word": "تایا",
+   "translit": "taya",
+   "meaning": "uncle (father's elder brother)",
+   "module": 3
+  },
+  {
+   "id": "ur_0180",
+   "word": "ماموں",
+   "translit": "mamu",
+   "meaning": "uncle (mother's brother)",
+   "module": 3
+  },
+  {
+   "id": "ur_0181",
+   "word": "خالہ",
+   "translit": "khala",
+   "meaning": "aunt (mother's sister)",
+   "module": 3
+  },
+  {
+   "id": "ur_0182",
+   "word": "پھوپھی",
+   "translit": "phuphi",
+   "meaning": "aunt (father's sister)",
+   "module": 3
+  },
+  {
+   "id": "ur_0183",
+   "word": "دادا",
+   "translit": "dada",
+   "meaning": "grandfather (father's father)",
+   "module": 3
+  },
+  {
+   "id": "ur_0184",
+   "word": "دادی",
+   "translit": "dadi",
+   "meaning": "grandmother (father's mother)",
+   "module": 3
+  },
+  {
+   "id": "ur_0185",
+   "word": "نانا",
+   "translit": "nana",
+   "meaning": "grandfather (mother's father)",
+   "module": 3
+  },
+  {
+   "id": "ur_0186",
+   "word": "نانی",
+   "translit": "nani",
+   "meaning": "grandmother (mother's mother)",
+   "module": 3
+  },
+  {
+   "id": "ur_0187",
+   "word": "کزن",
+   "translit": "cousin",
+   "meaning": "cousin",
+   "module": 3
+  },
+  {
+   "id": "ur_0192",
+   "word": "خاندان",
+   "translit": "khandaan",
+   "meaning": "family",
+   "module": 3,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0224",
+   "word": "ننھا بچہ",
+   "translit": "nanha bachcha",
+   "meaning": "baby, little child",
+   "module": 3
+  },
+  {
+   "id": "ur_0225",
+   "word": "مہمان",
+   "translit": "mehmaan",
+   "meaning": "guest",
+   "module": 3
+  },
+  {
+   "id": "ur_0226",
+   "word": "پڑوسی",
+   "translit": "parosi",
+   "meaning": "neighbour",
+   "module": 3
+  },
+  {
+   "id": "ur_0227",
+   "word": "سالگرہ",
+   "translit": "saalgirah",
+   "meaning": "birthday",
+   "module": 3
+  },
+  {
+   "id": "ur_0228",
+   "word": "شادی",
+   "translit": "shaadi",
+   "meaning": "wedding, marriage",
+   "module": 3
+  },
+  {
+   "id": "ur_0229",
+   "word": "تحفہ",
+   "translit": "tohfa",
+   "meaning": "gift",
+   "module": 3,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0024",
+   "word": "ایک",
+   "translit": "ek",
+   "meaning": "one",
+   "module": 4,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0025",
+   "word": "دو",
+   "translit": "do",
+   "meaning": "two",
+   "module": 4,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0026",
+   "word": "تین",
+   "translit": "teen",
+   "meaning": "three",
+   "module": 4,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0027",
+   "word": "چار",
+   "translit": "chaar",
+   "meaning": "four",
+   "module": 4,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0028",
+   "word": "پانچ",
+   "translit": "paanch",
+   "meaning": "five",
+   "module": 4,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0084",
+   "word": "چھ",
+   "translit": "chhe",
+   "meaning": "six",
+   "module": 4
+  },
+  {
+   "id": "ur_0085",
+   "word": "سات",
+   "translit": "saat",
+   "meaning": "seven",
+   "module": 4
+  },
+  {
+   "id": "ur_0086",
+   "word": "آٹھ",
+   "translit": "aath",
+   "meaning": "eight",
+   "module": 4
+  },
+  {
+   "id": "ur_0087",
+   "word": "نو",
+   "translit": "nau",
+   "meaning": "nine",
+   "module": 4
+  },
+  {
+   "id": "ur_0029",
+   "word": "دس",
+   "translit": "das",
+   "meaning": "ten",
+   "module": 4
+  },
+  {
+   "id": "ur_0030",
+   "word": "سو",
+   "translit": "sau",
+   "meaning": "hundred",
+   "module": 4
+  },
+  {
+   "id": "ur_0031",
+   "word": "پانی",
+   "translit": "paani",
+   "meaning": "water",
+   "module": 5,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0039",
+   "word": "کھانا",
+   "translit": "khana",
+   "meaning": "food, meal",
+   "module": 5,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0034",
+   "word": "چائے",
+   "translit": "chai",
+   "meaning": "tea",
+   "module": 5
+  },
+  {
+   "id": "ur_0032",
+   "word": "روٹی",
+   "translit": "roti",
+   "meaning": "bread",
+   "module": 5
+  },
+  {
+   "id": "ur_0033",
+   "word": "چاول",
+   "translit": "chawal",
+   "meaning": "rice",
+   "module": 5
+  },
+  {
+   "id": "ur_0035",
+   "word": "دودھ",
+   "translit": "doodh",
+   "meaning": "milk",
+   "module": 5
+  },
+  {
+   "id": "ur_0132",
+   "word": "نمک",
+   "translit": "namak",
+   "meaning": "salt",
+   "module": 5
+  },
+  {
+   "id": "ur_0090",
+   "word": "چاکلیٹ",
+   "translit": "chocolate",
+   "meaning": "chocolate",
+   "module": 5
+  },
+  {
+   "id": "ur_0091",
+   "word": "کیک",
+   "translit": "cake",
+   "meaning": "cake",
+   "module": 5
+  },
+  {
+   "id": "ur_0036",
+   "word": "گوشت",
+   "translit": "gosht",
+   "meaning": "meat",
+   "module": 5
+  },
+  {
+   "id": "ur_0037",
+   "word": "سبزی",
+   "translit": "sabzi",
+   "meaning": "vegetable",
+   "module": 5
+  },
+  {
+   "id": "ur_0038",
+   "word": "پھل",
+   "translit": "phal",
+   "meaning": "fruit",
+   "module": 5
+  },
+  {
+   "id": "ur_0040",
+   "word": "چینی",
+   "translit": "cheeni",
+   "meaning": "sugar",
+   "module": 5
+  },
+  {
+   "id": "ur_0088",
+   "word": "انڈا",
+   "translit": "anda",
+   "meaning": "egg",
+   "module": 5
+  },
+  {
+   "id": "ur_0089",
+   "word": "مچھلی",
+   "translit": "machhli",
+   "meaning": "fish",
+   "module": 5
+  },
+  {
+   "id": "ur_0133",
+   "word": "کھانا تیار",
+   "translit": "khana tayyar",
+   "meaning": "food is ready",
+   "module": 5
+  },
+  {
+   "id": "ur_0189",
+   "word": "بھوکا",
+   "translit": "bhooka",
+   "meaning": "hungry",
+   "module": 5
+  },
+  {
+   "id": "ur_0190",
+   "word": "پیاسا",
+   "translit": "pyaasa",
+   "meaning": "thirsty",
+   "module": 5
+  },
+  {
+   "id": "ur_0263",
+   "word": "دوپہر کا کھانا",
+   "translit": "dopahar ka khana",
+   "meaning": "lunch",
+   "module": 5
+  },
+  {
+   "id": "ur_0264",
+   "word": "رات کا کھانا",
+   "translit": "raat ka khana",
+   "meaning": "dinner",
+   "module": 5
+  },
+  {
+   "id": "ur_0050",
+   "word": "کرنا",
+   "translit": "karna",
+   "meaning": "to do",
+   "module": 6
+  },
+  {
+   "id": "ur_0041",
+   "word": "جانا",
+   "translit": "jana",
+   "meaning": "to go",
+   "module": 6
+  },
+  {
+   "id": "ur_0042",
+   "word": "آنا",
+   "translit": "aana",
+   "meaning": "to come",
+   "module": 6
+  },
+  {
+   "id": "ur_0045",
+   "word": "دیکھنا",
+   "translit": "dekhna",
+   "meaning": "to see, watch",
+   "module": 6
+  },
+  {
+   "id": "ur_0043",
+   "word": "کھانا",
+   "translit": "khana",
+   "meaning": "to eat",
+   "module": 6,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0047",
+   "word": "بولنا",
+   "translit": "bolna",
+   "meaning": "to speak",
+   "module": 6
+  },
+  {
+   "id": "ur_0044",
+   "word": "پینا",
+   "translit": "peena",
+   "meaning": "to drink",
+   "module": 6
+  },
+  {
+   "id": "ur_0048",
+   "word": "پڑھنا",
+   "translit": "parhna",
+   "meaning": "to read",
+   "module": 6
+  },
+  {
+   "id": "ur_0092",
+   "word": "چلنا",
+   "translit": "chalna",
+   "meaning": "to walk",
+   "module": 6
+  },
+  {
+   "id": "ur_0046",
+   "word": "سننا",
+   "translit": "sunna",
+   "meaning": "to listen",
+   "module": 6
+  },
+  {
+   "id": "ur_0049",
+   "word": "لکھنا",
+   "translit": "likhna",
+   "meaning": "to write",
+   "module": 6
+  },
+  {
+   "id": "ur_0094",
+   "word": "بیٹھنا",
+   "translit": "baithna",
+   "meaning": "to sit",
+   "module": 6
+  },
+  {
+   "id": "ur_0096",
+   "word": "سونا",
+   "translit": "sona",
+   "meaning": "to sleep",
+   "module": 6
+  },
+  {
+   "id": "ur_0093",
+   "word": "دوڑنا",
+   "translit": "daurna",
+   "meaning": "to run",
+   "module": 6
+  },
+  {
+   "id": "ur_0130",
+   "word": "خریدنا",
+   "translit": "khareedna",
+   "meaning": "to buy",
+   "module": 6
+  },
+  {
+   "id": "ur_0131",
+   "word": "بیچنا",
+   "translit": "bechna",
+   "meaning": "to sell",
+   "module": 6
+  },
+  {
+   "id": "ur_0148",
+   "word": "ہونا",
+   "translit": "hona",
+   "meaning": "to have, to be",
+   "module": 6
+  },
+  {
+   "id": "ur_0149",
+   "word": "بنانا",
+   "translit": "banana",
+   "meaning": "to make",
+   "module": 6
+  },
+  {
+   "id": "ur_0150",
+   "word": "سکنا",
+   "translit": "sakna",
+   "meaning": "to be able to, can",
+   "module": 6
+  },
+  {
+   "id": "ur_0151",
+   "word": "ضرورت",
+   "translit": "zaroorat",
+   "meaning": "need",
+   "module": 6
+  },
+  {
+   "id": "ur_0152",
+   "word": "سمجھنا",
+   "translit": "samajhna",
+   "meaning": "to understand",
+   "module": 6
+  },
+  {
+   "id": "ur_0159",
+   "word": "کھولنا",
+   "translit": "kholna",
+   "meaning": "to open",
+   "module": 6
+  },
+  {
+   "id": "ur_0095",
+   "word": "کھڑا ہونا",
+   "translit": "kharra hona",
+   "meaning": "to stand",
+   "module": 6,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0193",
+   "word": "انتظار کرنا",
+   "translit": "intezaar karna",
+   "meaning": "to wait",
+   "module": 6
+  },
+  {
+   "id": "ur_0194",
+   "word": "پیسے دینا",
+   "translit": "paise dena",
+   "meaning": "to pay",
+   "module": 6
+  },
+  {
+   "id": "ur_0195",
+   "word": "رہنا",
+   "translit": "rehna",
+   "meaning": "to live",
+   "module": 6
+  },
+  {
+   "id": "ur_0203",
+   "word": "پکانا",
+   "translit": "pakana",
+   "meaning": "to cook",
+   "module": 6
+  },
+  {
+   "id": "ur_0204",
+   "word": "پوچھنا",
+   "translit": "poochhna",
+   "meaning": "to ask",
+   "module": 6
+  },
+  {
+   "id": "ur_0217",
+   "word": "پسند کرنا",
+   "translit": "pasand karna",
+   "meaning": "to like",
+   "module": 6
+  },
+  {
+   "id": "ur_0218",
+   "word": "سیکھنا",
+   "translit": "seekhna",
+   "meaning": "to learn",
+   "module": 6
+  },
+  {
+   "id": "ur_0219",
+   "word": "واپس آنا",
+   "translit": "wapas aana",
+   "meaning": "to come back",
+   "module": 6
+  },
+  {
+   "id": "ur_0220",
+   "word": "ڈھونڈنا",
+   "translit": "dhoondna",
+   "meaning": "to look for, to find",
+   "module": 6
+  },
+  {
+   "id": "ur_0221",
+   "word": "لانا",
+   "translit": "laana",
+   "meaning": "to bring",
+   "module": 6
+  },
+  {
+   "id": "ur_0222",
+   "word": "کھیلنا",
+   "translit": "khelna",
+   "meaning": "to play",
+   "module": 6
+  },
+  {
+   "id": "ur_0233",
+   "word": "دھونا",
+   "translit": "dhona",
+   "meaning": "to wash",
+   "module": 6
+  },
+  {
+   "id": "ur_0234",
+   "word": "پہننا",
+   "translit": "pehenna",
+   "meaning": "to wear",
+   "module": 6
+  },
+  {
+   "id": "ur_0235",
+   "word": "بھولنا",
+   "translit": "bhoolna",
+   "meaning": "to forget",
+   "module": 6
+  },
+  {
+   "id": "ur_0236",
+   "word": "یاد رکھنا",
+   "translit": "yaad rakhna",
+   "meaning": "to remember",
+   "module": 6
+  },
+  {
+   "id": "ur_0237",
+   "word": "شروع کرنا",
+   "translit": "shuru karna",
+   "meaning": "to start, to begin",
+   "module": 6
+  },
+  {
+   "id": "ur_0238",
+   "word": "ختم کرنا",
+   "translit": "khatam karna",
+   "meaning": "to finish",
+   "module": 6
+  },
+  {
+   "id": "ur_0239",
+   "word": "ہنسنا",
+   "translit": "hansna",
+   "meaning": "to laugh",
+   "module": 6
+  },
+  {
+   "id": "ur_0250",
+   "word": "ملنا",
+   "translit": "milna",
+   "meaning": "to meet",
+   "module": 6
+  },
+  {
+   "id": "ur_0251",
+   "word": "ملنے جانا",
+   "translit": "milne jaana",
+   "meaning": "to visit",
+   "module": 6
+  },
+  {
+   "id": "ur_0252",
+   "word": "سفر کرنا",
+   "translit": "safar karna",
+   "meaning": "to travel",
+   "module": 6
+  },
+  {
+   "id": "ur_0253",
+   "word": "کوشش کرنا",
+   "translit": "koshish karna",
+   "meaning": "to try",
+   "module": 6
+  },
+  {
+   "id": "ur_0254",
+   "word": "دکھانا",
+   "translit": "dikhana",
+   "meaning": "to show",
+   "module": 6
+  },
+  {
+   "id": "ur_0255",
+   "word": "بھیجنا",
+   "translit": "bhejna",
+   "meaning": "to send",
+   "module": 6
+  },
+  {
+   "id": "ur_0256",
+   "word": "محسوس کرنا",
+   "translit": "mehsoos karna",
+   "meaning": "to feel",
+   "module": 6
+  },
+  {
+   "id": "ur_0257",
+   "word": "استعمال کرنا",
+   "translit": "istemaal karna",
+   "meaning": "to use",
+   "module": 6
+  },
+  {
+   "id": "ur_0051",
+   "word": "گھر",
+   "translit": "ghar",
+   "meaning": "house, home",
+   "module": 7
+  },
+  {
+   "id": "ur_0052",
+   "word": "اسکول",
+   "translit": "school",
+   "meaning": "school",
+   "module": 7
+  },
+  {
+   "id": "ur_0172",
+   "word": "باتھ روم",
+   "translit": "bathroom",
+   "meaning": "bathroom",
+   "module": 7
+  },
+  {
+   "id": "ur_0055",
+   "word": "شہر",
+   "translit": "sheher",
+   "meaning": "city",
+   "module": 7
+  },
+  {
+   "id": "ur_0053",
+   "word": "بازار",
+   "translit": "bazaar",
+   "meaning": "market",
+   "module": 7
+  },
+  {
+   "id": "ur_0056",
+   "word": "کمرہ",
+   "translit": "kamra",
+   "meaning": "room",
+   "module": 7,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0054",
+   "word": "ہسپتال",
+   "translit": "hospital",
+   "meaning": "hospital",
+   "module": 7
+  },
+  {
+   "id": "ur_0057",
+   "word": "سڑک",
+   "translit": "sarak",
+   "meaning": "road, street",
+   "module": 7
+  },
+  {
+   "id": "ur_0097",
+   "word": "مسجد",
+   "translit": "masjid",
+   "meaning": "mosque",
+   "module": 7,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0058",
+   "word": "دفتر",
+   "translit": "daftar",
+   "meaning": "office",
+   "module": 7
+  },
+  {
+   "id": "ur_0098",
+   "word": "ریستوران",
+   "translit": "restaurant",
+   "meaning": "restaurant",
+   "module": 7
+  },
+  {
+   "id": "ur_0135",
+   "word": "جاننا",
+   "translit": "jaan-na",
+   "meaning": "to know",
+   "module": 7
+  },
+  {
+   "id": "ur_0136",
+   "word": "سوچنا",
+   "translit": "soch-na",
+   "meaning": "to think",
+   "module": 7
+  },
+  {
+   "id": "ur_0137",
+   "word": "کہنا",
+   "translit": "kehna",
+   "meaning": "to say",
+   "module": 7
+  },
+  {
+   "id": "ur_0138",
+   "word": "دینا",
+   "translit": "dena",
+   "meaning": "to give",
+   "module": 7
+  },
+  {
+   "id": "ur_0139",
+   "word": "لینا",
+   "translit": "lena",
+   "meaning": "to take",
+   "module": 7
+  },
+  {
+   "id": "ur_0099",
+   "word": "ہوائی اڈہ",
+   "translit": "hawai adda",
+   "meaning": "airport",
+   "module": 7
+  },
+  {
+   "id": "ur_0200",
+   "word": "دروازہ",
+   "translit": "darwaaza",
+   "meaning": "door",
+   "module": 7,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0223",
+   "word": "پولیس",
+   "translit": "police",
+   "meaning": "police",
+   "module": 7
+  },
+  {
+   "id": "ur_0230",
+   "word": "باورچی خانہ",
+   "translit": "baawarchi khaana",
+   "meaning": "kitchen",
+   "module": 7
+  },
+  {
+   "id": "ur_0231",
+   "word": "میز",
+   "translit": "mez",
+   "meaning": "table",
+   "module": 7
+  },
+  {
+   "id": "ur_0232",
+   "word": "بستر",
+   "translit": "bistar",
+   "meaning": "bed",
+   "module": 7
+  },
+  {
+   "id": "ur_0059",
+   "word": "آج",
+   "translit": "aaj",
+   "meaning": "today",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0063",
+   "word": "دن",
+   "translit": "din",
+   "meaning": "day",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0064",
+   "word": "رات",
+   "translit": "raat",
+   "meaning": "night",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0065",
+   "word": "صبح",
+   "translit": "subah",
+   "meaning": "morning",
+   "module": 8
+  },
+  {
+   "id": "ur_0066",
+   "word": "شام",
+   "translit": "shaam",
+   "meaning": "evening",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0060",
+   "word": "کل",
+   "translit": "kal",
+   "meaning": "yesterday, tomorrow",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0061",
+   "word": "ابھی",
+   "translit": "abhi",
+   "meaning": "now",
+   "module": 8
+  },
+  {
+   "id": "ur_0062",
+   "word": "وقت",
+   "translit": "waqt",
+   "meaning": "time",
+   "module": 8
+  },
+  {
+   "id": "ur_0103",
+   "word": "سال",
+   "translit": "saal",
+   "meaning": "year",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0100",
+   "word": "دوپہر",
+   "translit": "dopahar",
+   "meaning": "afternoon",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0101",
+   "word": "ہفتہ",
+   "translit": "hafta",
+   "meaning": "week",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0102",
+   "word": "مہینہ",
+   "translit": "mahina",
+   "meaning": "month",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0145",
+   "word": "گھنٹہ",
+   "translit": "ghanta",
+   "meaning": "hour",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0209",
+   "word": "ہمیشہ",
+   "translit": "hamesha",
+   "meaning": "always",
+   "module": 8,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0210",
+   "word": "کبھی نہیں",
+   "translit": "kabhi nahin",
+   "meaning": "never",
+   "module": 8
+  },
+  {
+   "id": "ur_0244",
+   "word": "دیر",
+   "translit": "der",
+   "meaning": "late, delay",
+   "module": 8
+  },
+  {
+   "id": "ur_0262",
+   "word": "کبھی کبھی",
+   "translit": "kabhi kabhi",
+   "meaning": "sometimes",
+   "module": 8
+  },
+  {
+   "id": "ur_0067",
+   "word": "اور",
+   "translit": "aur",
+   "meaning": "and",
+   "module": 9
+  },
+  {
+   "id": "ur_0071",
+   "word": "یا",
+   "translit": "ya",
+   "meaning": "or",
+   "module": 9
+  },
+  {
+   "id": "ur_0154",
+   "word": "کیسے",
+   "translit": "kaise",
+   "meaning": "how",
+   "module": 9
+  },
+  {
+   "id": "ur_0160",
+   "word": "زیادہ",
+   "translit": "ziyada",
+   "meaning": "more",
+   "module": 9
+  },
+  {
+   "id": "ur_0161",
+   "word": "بہت",
+   "translit": "bohot",
+   "meaning": "very",
+   "module": 9
+  },
+  {
+   "id": "ur_0162",
+   "word": "کے ساتھ",
+   "translit": "ke saath",
+   "meaning": "with",
+   "module": 9
+  },
+  {
+   "id": "ur_0164",
+   "word": "سب",
+   "translit": "sab",
+   "meaning": "all, everyone",
+   "module": 9
+  },
+  {
+   "id": "ur_0173",
+   "word": "برا",
+   "translit": "bura",
+   "meaning": "bad",
+   "module": 9
+  },
+  {
+   "id": "ur_0068",
+   "word": "لیکن",
+   "translit": "lekin",
+   "meaning": "but",
+   "module": 9
+  },
+  {
+   "id": "ur_0072",
+   "word": "بھی",
+   "translit": "bhi",
+   "meaning": "also, too",
+   "module": 9
+  },
+  {
+   "id": "ur_0163",
+   "word": "کے بغیر",
+   "translit": "ke baghair",
+   "meaning": "without",
+   "module": 9
+  },
+  {
+   "id": "ur_0070",
+   "word": "اگر",
+   "translit": "agar",
+   "meaning": "if",
+   "module": 9,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0069",
+   "word": "کیونکہ",
+   "translit": "kyunke",
+   "meaning": "because",
+   "module": 9
+  },
+  {
+   "id": "ur_0080",
+   "word": "اچھا",
+   "translit": "achcha",
+   "meaning": "good",
+   "module": 10
+  },
+  {
+   "id": "ur_0104",
+   "word": "بڑا",
+   "translit": "bara",
+   "meaning": "big",
+   "module": 10
+  },
+  {
+   "id": "ur_0105",
+   "word": "چھوٹا",
+   "translit": "chhota",
+   "meaning": "small",
+   "module": 10
+  },
+  {
+   "id": "ur_0109",
+   "word": "نیا",
+   "translit": "naya",
+   "meaning": "new",
+   "module": 10
+  },
+  {
+   "id": "ur_0107",
+   "word": "گرم",
+   "translit": "garam",
+   "meaning": "hot, warm",
+   "module": 10
+  },
+  {
+   "id": "ur_0134",
+   "word": "جلدی",
+   "translit": "jaldi",
+   "meaning": "quickly, hurry, early",
+   "module": 10
+  },
+  {
+   "id": "ur_0077",
+   "word": "ہوٹل",
+   "translit": "hotel",
+   "meaning": "hotel",
+   "module": 10
+  },
+  {
+   "id": "ur_0076",
+   "word": "ٹیکسی",
+   "translit": "taxi",
+   "meaning": "taxi",
+   "module": 10
+  },
+  {
+   "id": "ur_0153",
+   "word": "پیسے",
+   "translit": "paise",
+   "meaning": "money",
+   "module": 10
+  },
+  {
+   "id": "ur_0079",
+   "word": "ٹھیک",
+   "translit": "theek",
+   "meaning": "okay, fine",
+   "module": 10
+  },
+  {
+   "id": "ur_0073",
+   "word": "کہاں",
+   "translit": "kahan",
+   "meaning": "where",
+   "module": 10
+  },
+  {
+   "id": "ur_0110",
+   "word": "پرانا",
+   "translit": "purana",
+   "meaning": "old",
+   "module": 10
+  },
+  {
+   "id": "ur_0074",
+   "word": "کتنا",
+   "translit": "kitna",
+   "meaning": "how much",
+   "module": 10
+  },
+  {
+   "id": "ur_0108",
+   "word": "ٹھنڈا",
+   "translit": "thanda",
+   "meaning": "cold",
+   "module": 10,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0075",
+   "word": "مدد",
+   "translit": "madad",
+   "meaning": "help",
+   "module": 10
+  },
+  {
+   "id": "ur_0106",
+   "word": "خوبصورت",
+   "translit": "khoobsurat",
+   "meaning": "beautiful",
+   "module": 10
+  },
+  {
+   "id": "ur_0158",
+   "word": "قیمت",
+   "translit": "qeemat",
+   "meaning": "price",
+   "module": 10
+  },
+  {
+   "id": "ur_0078",
+   "word": "چاہنا",
+   "translit": "chahna",
+   "meaning": "to want",
+   "module": 10
+  },
+  {
+   "id": "ur_0208",
+   "word": "دوبارہ",
+   "translit": "dobara",
+   "meaning": "again",
+   "module": 10
+  },
+  {
+   "id": "ur_0211",
+   "word": "شاید",
+   "translit": "shayad",
+   "meaning": "maybe",
+   "module": 10
+  },
+  {
+   "id": "ur_0212",
+   "word": "سستا",
+   "translit": "sasta",
+   "meaning": "cheap",
+   "module": 10
+  },
+  {
+   "id": "ur_0213",
+   "word": "مہنگا",
+   "translit": "mehnga",
+   "meaning": "expensive",
+   "module": 10
+  },
+  {
+   "id": "ur_0214",
+   "word": "کتاب",
+   "translit": "kitaab",
+   "meaning": "book",
+   "module": 10,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0215",
+   "word": "کپڑے",
+   "translit": "kapray",
+   "meaning": "clothes",
+   "module": 10
+  },
+  {
+   "id": "ur_0216",
+   "word": "جوتے",
+   "translit": "jootay",
+   "meaning": "shoes",
+   "module": 10
+  },
+  {
+   "id": "ur_0240",
+   "word": "تیار",
+   "translit": "tayyar",
+   "meaning": "ready",
+   "module": 10
+  },
+  {
+   "id": "ur_0241",
+   "word": "مصروف",
+   "translit": "masroof",
+   "meaning": "busy",
+   "module": 10
+  },
+  {
+   "id": "ur_0242",
+   "word": "جوان",
+   "translit": "jawan",
+   "meaning": "young",
+   "module": 10
+  },
+  {
+   "id": "ur_0243",
+   "word": "صاف",
+   "translit": "saaf",
+   "meaning": "clean",
+   "module": 10
+  },
+  {
+   "id": "ur_0245",
+   "word": "سوال",
+   "translit": "sawaal",
+   "meaning": "question",
+   "module": 10,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0246",
+   "word": "جواب",
+   "translit": "jawaab",
+   "meaning": "answer",
+   "module": 10,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0247",
+   "word": "زبان",
+   "translit": "zabaan",
+   "meaning": "language",
+   "module": 10,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0258",
+   "word": "ضروری",
+   "translit": "zaroori",
+   "meaning": "important, necessary",
+   "module": 10,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0259",
+   "word": "مختلف",
+   "translit": "mukhtalif",
+   "meaning": "different",
+   "module": 10
+  },
+  {
+   "id": "ur_0260",
+   "word": "ایک جیسا",
+   "translit": "ek jaisa",
+   "meaning": "the same, alike",
+   "module": 10
+  },
+  {
+   "id": "ur_0261",
+   "word": "ساتھ",
+   "translit": "saath",
+   "meaning": "together, with",
+   "module": 10
+  },
+  {
+   "id": "ur_0112",
+   "word": "ہاتھ",
+   "translit": "haath",
+   "meaning": "hand",
+   "module": 11,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0116",
+   "word": "خوش",
+   "translit": "khush",
+   "meaning": "happy",
+   "module": 11,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0111",
+   "word": "سر",
+   "translit": "sar",
+   "meaning": "head",
+   "module": 11,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0170",
+   "word": "بیمار",
+   "translit": "beemar",
+   "meaning": "sick, ill",
+   "module": 11
+  },
+  {
+   "id": "ur_0171",
+   "word": "ڈاکٹر",
+   "translit": "doctor",
+   "meaning": "doctor",
+   "module": 11
+  },
+  {
+   "id": "ur_0113",
+   "word": "آنکھ",
+   "translit": "aankh",
+   "meaning": "eye",
+   "module": 11,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0114",
+   "word": "بھوک",
+   "translit": "bhook",
+   "meaning": "hunger",
+   "module": 11
+  },
+  {
+   "id": "ur_0115",
+   "word": "تھکا",
+   "translit": "thaka",
+   "meaning": "tired",
+   "module": 11
+  },
+  {
+   "id": "ur_0117",
+   "word": "اداس",
+   "translit": "udaas",
+   "meaning": "sad",
+   "module": 11
+  },
+  {
+   "id": "ur_0191",
+   "word": "پریشان",
+   "translit": "pareshan",
+   "meaning": "worried",
+   "module": 11
+  },
+  {
+   "id": "ur_0205",
+   "word": "درد",
+   "translit": "dard",
+   "meaning": "pain",
+   "module": 11
+  },
+  {
+   "id": "ur_0206",
+   "word": "دوائی",
+   "translit": "dawai",
+   "meaning": "medicine",
+   "module": 11
+  },
+  {
+   "id": "ur_0118",
+   "word": "سورج",
+   "translit": "sooraj",
+   "meaning": "sun",
+   "module": 12,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0121",
+   "word": "ہوا",
+   "translit": "hawa",
+   "meaning": "wind, air",
+   "module": 12
+  },
+  {
+   "id": "ur_0119",
+   "word": "بارش",
+   "translit": "baarish",
+   "meaning": "rain",
+   "module": 12
+  },
+  {
+   "id": "ur_0174",
+   "word": "برف",
+   "translit": "baraf",
+   "meaning": "snow, ice",
+   "module": 12
+  },
+  {
+   "id": "ur_0175",
+   "word": "درخت",
+   "translit": "darakht",
+   "meaning": "tree",
+   "module": 12
+  },
+  {
+   "id": "ur_0144",
+   "word": "دھوپ",
+   "translit": "dhoop",
+   "meaning": "sunlight",
+   "module": 12,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0122",
+   "word": "آسمان",
+   "translit": "aasmaan",
+   "meaning": "sky",
+   "module": 12,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0120",
+   "word": "بادل",
+   "translit": "badal",
+   "meaning": "cloud",
+   "module": 12,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0176",
+   "word": "پہاڑ",
+   "translit": "pahaad",
+   "meaning": "mountain",
+   "module": 12
+  },
+  {
+   "id": "ur_0177",
+   "word": "دریا",
+   "translit": "darya",
+   "meaning": "river",
+   "module": 12,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0123",
+   "word": "گاڑی",
+   "translit": "gaadi",
+   "meaning": "car, vehicle",
+   "module": 13
+  },
+  {
+   "id": "ur_0124",
+   "word": "بس",
+   "translit": "bus",
+   "meaning": "bus",
+   "module": 13
+  },
+  {
+   "id": "ur_0125",
+   "word": "ٹرین",
+   "translit": "train",
+   "meaning": "train",
+   "module": 13
+  },
+  {
+   "id": "ur_0165",
+   "word": "بائیں",
+   "translit": "baayen",
+   "meaning": "left",
+   "module": 13
+  },
+  {
+   "id": "ur_0166",
+   "word": "دائیں",
+   "translit": "daayen",
+   "meaning": "right",
+   "module": 13
+  },
+  {
+   "id": "ur_0167",
+   "word": "قریب",
+   "translit": "qareeb",
+   "meaning": "near",
+   "module": 13,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0168",
+   "word": "دور",
+   "translit": "door",
+   "meaning": "far",
+   "module": 13,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0128",
+   "word": "یہاں",
+   "translit": "yahan",
+   "meaning": "here",
+   "module": 13
+  },
+  {
+   "id": "ur_0129",
+   "word": "وہاں",
+   "translit": "wahan",
+   "meaning": "there",
+   "module": 13
+  },
+  {
+   "id": "ur_0126",
+   "word": "دایاں",
+   "translit": "dayan",
+   "meaning": "right (direction)",
+   "module": 13
+  },
+  {
+   "id": "ur_0127",
+   "word": "بایاں",
+   "translit": "bayan",
+   "meaning": "left (direction)",
+   "module": 13
+  },
+  {
+   "id": "ur_0196",
+   "word": "آسان",
+   "translit": "aasaan",
+   "meaning": "easy",
+   "module": 13
+  },
+  {
+   "id": "ur_0197",
+   "word": "مشکل",
+   "translit": "mushkil",
+   "meaning": "difficult, hard",
+   "module": 13,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0198",
+   "word": "چابی",
+   "translit": "chaabi",
+   "meaning": "key",
+   "module": 13
+  },
+  {
+   "id": "ur_0199",
+   "word": "فون",
+   "translit": "phone",
+   "meaning": "phone",
+   "module": 13
+  },
+  {
+   "id": "ur_0201",
+   "word": "لال",
+   "translit": "laal",
+   "meaning": "red",
+   "module": 13,
+   "recorded": "commons"
+  },
+  {
+   "id": "ur_0202",
+   "word": "نیلا",
+   "translit": "neela",
+   "meaning": "blue",
+   "module": 13
+  }
+ ]
+}

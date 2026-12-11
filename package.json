@@ -16,7 +16,7 @@
     "validate-journey": "node scripts/validate-journey.mjs",
     "test-speech": "node scripts/test-speech.mjs",
     "test-generator": "node scripts/test-generator.mjs",
-    "check": "npm run validate-vocab && npm run validate-core-vocab && npm run validate-journey && npm run validate-passages && npm run validate-alphabets && npm run validate-translit && npm run validate-script-flags && npm run validate-guide-copy && npm run validate-word-truth && npm run validate-word-frames && npm run validate-second-frames && npm run validate-content-index && npm run validate-audio-index && npm run validate-feature-coverage && npm run validate-sentence-lab && npm run validate-script-course && npm run validate-themes && npm run validate-grammar-checks && npm run test-speech && npm run test-generator && npm run test-lessons && npm run test-engine && npm run test-recall && npm run test-challenge && npm run test-curriculum && npm run test-teaching && npm run test-taught-words && npm run test-install-assets && npm run test-adaptive && npm run test-audit && npm run test-guides && npm run validate-inventory && npm run test-coach && npm run test-api-guard && npm run test-shuffle && npm run test-state-shape && npm run test-lesson-restart && npm run test-input-stream && npm run test-script-exam && npm run test-markdown-render && npm run test-topics && npm run test-mp3-playback && npm run test-games && npm run test-speaking && npm run test-practice-structure && npm run test-reachability && npm run test-audio-fallback && npm run test-urdu-speech && npm run audit-interface && npm run audit-keyboard && npm run audit-motion && npm run build",
+    "check": "npm run validate-vocab && npm run validate-core-vocab && npm run validate-journey && npm run validate-passages && npm run validate-alphabets && npm run validate-translit && npm run validate-script-flags && npm run validate-guide-copy && npm run validate-word-truth && npm run validate-word-frames && npm run validate-second-frames && npm run validate-content-index && npm run validate-audio-index && npm run validate-audio-credits && npm run validate-urdu-studio && npm run validate-feature-coverage && npm run validate-sentence-lab && npm run validate-script-course && npm run validate-themes && npm run validate-grammar-checks && npm run test-speech && npm run test-generator && npm run test-lessons && npm run test-engine && npm run test-recall && npm run test-challenge && npm run test-curriculum && npm run test-teaching && npm run test-taught-words && npm run test-install-assets && npm run test-adaptive && npm run test-audit && npm run test-guides && npm run validate-inventory && npm run test-coach && npm run test-api-guard && npm run test-shuffle && npm run test-state-shape && npm run test-lesson-restart && npm run test-input-stream && npm run test-script-exam && npm run test-markdown-render && npm run test-topics && npm run test-mp3-playback && npm run test-games && npm run test-speaking && npm run test-practice-structure && npm run test-reachability && npm run test-audio-fallback && npm run test-urdu-speech && npm run audit-interface && npm run audit-keyboard && npm run audit-motion && npm run build",
     "validate-grammar-checks": "node scripts/validate-grammar-checks.mjs",
     "test-coach": "node scripts/test-coach-api.mjs",
     "test-api-guard": "node scripts/test-api-guard.mjs",
@@ -82,6 +82,8 @@
     "build-content-index": "node scripts/build-content-index.mjs",
     "validate-content-index": "node scripts/validate-content-index.mjs",
     "build-audio-index": "node scripts/build-audio-index.mjs",
+    "build-audio-credits": "node scripts/build-audio-credits.mjs",
+    "validate-audio-credits": "node scripts/build-audio-credits.mjs --check",
     "validate-audio-index": "node scripts/validate-audio-index.mjs",
     "verify-navigation": "node scripts/verify-navigation.mjs",
     "verify-prefetch": "node scripts/verify-prefetch.mjs",
@@ -100,10 +102,14 @@
     "verify-adaptive": "node scripts/verify-adaptive.mjs",
     "verify-teaching": "node scripts/verify-teaching.mjs",
     "build-inventory": "node scripts/build-inventory.mjs",
+    "build-urdu-studio": "node scripts/build-urdu-studio.mjs",
+    "validate-urdu-studio": "node scripts/build-urdu-studio.mjs --check",
+    "import-urdu-recordings": "node scripts/import-urdu-recordings.mjs",
     "validate-inventory": "node scripts/build-inventory.mjs --check",
     "verify-course": "node scripts/verify-course.mjs",
     "verify-v121": "node scripts/verify-v121.mjs",
-    "verify-urdu-audio": "node scripts/verify-urdu-audio.mjs"
+    "verify-urdu-audio": "node scripts/verify-urdu-audio.mjs",
+    "verify-urdu-studio": "node scripts/verify-urdu-studio.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

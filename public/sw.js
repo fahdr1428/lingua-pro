@@ -66,7 +66,8 @@
 // Bumped on every release that changes the shell. Old caches are deleted on
 // activate, so this is also how a bad cache gets cleaned up in the field.
 // v121: new icons (dark, with a maskable safe zone) and manifest colours.
-const VERSION = "v121";
+// v122: the recording studio's pages are left to the network (see fetch).
+const VERSION = "v122";
 const SHELL = `zaban-shell-${VERSION}`;
 
 // DELIBERATELY UNVERSIONED, and this is load-bearing — see "the stale tab
@@ -281,6 +282,11 @@ self.addEventListener("fetch", (event) => {
   // AI conversations and decoded private messages. Never cached, in any
   // circumstance — see the header.
   if (url.pathname.startsWith("/api/")) return;
+
+  // v122: the recording studio (public/studio/) is a separate page, not the
+  // app. navigate() keeps whatever page it fetches as the offline shell, so
+  // letting it see /studio/ would make the studio open instead of the app.
+  if (url.pathname.startsWith("/studio/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(navigate(event));

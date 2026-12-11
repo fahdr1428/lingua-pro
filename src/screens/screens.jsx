@@ -1230,6 +1230,7 @@ function PrivacyAndAi({ appState, setAppState, onNavigate, onResetAll }) {
         <button className="chip" onClick={() => onNavigate?.("legal", { policy: "privacy" })}>Privacy policy</button>
         <button className="chip" onClick={() => onNavigate?.("legal", { policy: "ai" })}>About the AI</button>
         <button className="chip" onClick={() => onNavigate?.("legal", { policy: "terms" })}>Terms</button>
+        <button className="chip" onClick={() => onNavigate?.("legal", { policy: "credits" })} data-testid="open-credits">Credits</button>
       </div>
 
       <Button variant="secondary" style={{ marginBottom: 12 }} disabled={busy} onClick={doExport}>

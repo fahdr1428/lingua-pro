@@ -17,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allCodes, measure } from "./lib/inventory.mjs";
 import { SCRIPTS } from "../src/data/courses.js";
+import { AUDIO_CREDITS } from "../src/legal/audioCredits.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, "..", "docs", "ZABAN_LANGUAGE_INVENTORY.md");
@@ -43,7 +44,9 @@ function remaining(r) {
   if (r.stops && r.stopsUsingUnitWords < r.stops) {
     out.push(`Re-place or rewrite the ${r.stops - r.stopsUsingUnitWords} journey conversations that use none of their own unit's words (the map now only claims them once practised, but the order is still not topical).`);
   }
-  if (!r.audio) out.push("Record audio with a speaker of the course's variety. Today it relies on the device's synthetic voice.");
+  const human = AUDIO_CREDITS[r.code]?.rows.length || 0;
+  if (human) out.push(`Record the other ${r.words - human} words, and the sentences, with a speaker of the variety (${human} words have human recordings by Wikimedia Commons volunteers; the rest rely on the device's voice).`);
+  else if (!r.audio) out.push("Record audio with a speaker of the course's variety. Today it relies on the device's synthetic voice.");
   else out.push(`Replace synthetic audio with recordings by a speaker of the variety (${r.audio} words have a pre-generated synthetic recording).`);
   if (r.units < 9) out.push(`Add units to cover a full A1 range of topics (${r.units} today; the Urdu, Spanish and Mandarin packs have 13).`);
   if (r.conjugatedVerbs === 0 && r.profile?.features.includes("verb-agreement")) out.push("Add verb tables: verbs change with the person here, and there are none to practise from.");
@@ -67,15 +70,18 @@ L.push("packs cover Pre-A1/A1 topics at most, and no level has been validated.")
 L.push("");
 L.push("## 1. What each language has");
 L.push("");
-L.push("| Language | Code | Script | Dir | Variety taught | Words | Units | Grammar lessons | Sentence patterns | Conversations | Reading passages | Culture notes | Verb tables | Synthetic audio | Spoken varieties |");
+L.push("| Language | Code | Script | Dir | Variety taught | Words | Units | Grammar lessons | Sentence patterns | Conversations | Reading passages | Culture notes | Verb tables | Recorded audio | Spoken varieties |");
 L.push("|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|");
 for (const r of rows) {
   const sc = r.profile ? SCRIPTS[r.profile.script]?.name : "?";
-  L.push(`| ${r.name} | \`${r.code}\` | ${sc} | ${r.rtl ? "RTL" : "LTR"} | ${r.profile?.variety || "?"} | ${r.words} | ${r.units} | ${r.grammar} | ${r.patterns} | ${r.conversations} | ${r.passages} | ${r.culture} | ${r.conjugatedVerbs || "—"} | ${r.audio || "—"} | ${r.varieties.length ? r.varieties.join(", ") : "—"} |`);
+  L.push(`| ${r.name} | \`${r.code}\` | ${sc} | ${r.rtl ? "RTL" : "LTR"} | ${r.profile?.variety || "?"} | ${r.words} | ${r.units} | ${r.grammar} | ${r.patterns} | ${r.conversations} | ${r.passages} | ${r.culture} | ${r.conjugatedVerbs || "—"} | ${r.audio ? (AUDIO_CREDITS[r.code] ? `${r.audio} human` : `${r.audio} synthetic`) : "—"} | ${r.varieties.length ? r.varieties.join(", ") : "—"} |`);
 }
 L.push("");
-L.push("Synthetic audio: pre-generated text-to-speech MP3s for the first words of a pack (`public/audio`).");
-L.push("Every other line is spoken by the device's own voice, where it has one for the language.");
+L.push("Recorded audio: MP3s in `public/audio`. *Synthetic* means pre-generated text-to-speech for the first words");
+L.push("of a pack. *Human* means recordings by real speakers, credited word by word in the app (Settings → Credits).");
+L.push("Every other line is spoken by the device's own voice, where it has one for the language. Urdu and Punjabi");
+L.push("fall back to a Hindi voice when the device has none of their own (Urdu is then read from hand-checked");
+L.push("Devanagari spellings, `src/audio/urduDevanagari.js`).");
 L.push("Speaking practice uses the browser's speech recognition where available. It checks intelligibility");
 L.push("against the expected text and is not a pronunciation assessment.");
 L.push("");

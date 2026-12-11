@@ -7,7 +7,8 @@
 //      results screen and Profile agree)
 //   2  sign-up doesn't promise never to ask a name the guide then asks
 //   3  the length setting says what it changes
-//   4  no "Take Urdu on a plane" where there are no recordings
+//   4  no "Take … on a plane" where there are no recordings (Persian; Urdu has
+//      recordings since v122)
 //   6  a lesson's word tiles each say how they're said
 //   9  no Missions tab or AI-only invitations while the AI is off — and they
 //      come back when it's on
@@ -243,14 +244,18 @@ console.log("\n=== 1, 14, 3, 4 · Settings ===");
   const sw = await page.locator("#main [role=switch]").evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [e.getAttribute("aria-label"), Math.round(r.width), Math.round(r.height)]; }));
   expect(sw.length >= 2 && sw.every(([l, w, h]) => l && w >= 36 && h >= 20), `${sw.length} switches, all the same kind, all labelled and at least 36×20`, `switches: ${JSON.stringify(sw)}`);
   expect(!/turn it back on/i.test(settings), "nothing says \"turn it back on\" about an AI that was never on", "Settings still says \"turn it back on\" about the AI");
-  // 4 — Urdu has no recordings: nothing to take on a plane.
-  expect(!/on a plane/i.test(settings), "no \"Take Urdu on a plane\" (Urdu has no recordings)", "Settings offers to take Urdu on a plane");
+  // 4 — v122: Urdu has real recordings now (53, from Wikimedia Commons), so it
+  // offers the download; a language with none (Persian, below) doesn't.
+  expect(/Take Urdu on a plane/i.test(settings), "Urdu, which now has recordings, offers to save them for offline", "Urdu's recordings aren't offered for offline");
   expect(errors.length === 0, "no page errors", `page errors: ${errors.join(" | ")}`);
   await ctx.close();
 
   const hi = await open(browser, { app: appSeed("hi", { goalAsked: true }), stack: [{ screen: "home" }, { screen: "settings" }] });
   expect(/on a plane/i.test(await text(hi.page, "#main")), "Hindi, which has recordings, still offers the download", "the plane download is gone for Hindi too");
   await hi.ctx.close();
+  const fa = await open(browser, { app: appSeed("fa", { goalAsked: true }), stack: [{ screen: "home" }, { screen: "settings" }] });
+  expect(!/on a plane/i.test(await text(fa.page, "#main")), "no \"Take Persian on a plane\" (Persian has no recordings)", "Settings offers to take Persian on a plane, with nothing to save");
+  await fa.ctx.close();
 }
 
 // ---------------------------------------------------------------------------

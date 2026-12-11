@@ -49,7 +49,10 @@ const MAX_DURATION = 4;
 const FFMPEG_FILTER =
   "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08," +
   "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08," +
-  "areverse,loudnorm=I=-18:TP=-2:LRA=7";
+  // asetnsamples: ffmpeg 6.1's loudnorm can deadlock on the frames
+  // silenceremove passes on when a take has no silence to remove (a steady
+  // 7 s tone hangs it at 0% CPU); fixed-size frames avoid it.
+  "areverse,asetnsamples=n=1024,loudnorm=I=-18:TP=-2:LRA=7";
 
 const args = process.argv.slice(2);
 const argVal = (name, dflt) => {
@@ -274,7 +277,11 @@ async function main() {
   // 3. CONVERT ----------------------------------------------------------------
   mkdirSync(OUT_DIR, { recursive: true });
   const used = [];
-  const ids = [...choices.keys()].sort();
+  // v122: a word a native speaker recorded for Zaban (import-urdu-recordings.mjs)
+  // keeps that recording; Commons never overwrites it.
+  const RECORDED = "scripts/assets/urdu-recorded-manifest.json";
+  const ownIds = new Set(existsSync(RECORDED) ? JSON.parse(readFileSync(RECORDED, "utf8")).recordings.map((r) => r.id) : []);
+  const ids = [...choices.keys()].filter((id) => !ownIds.has(id)).sort();
   for (const id of ids) {
     const { chosen } = choices.get(id);
     let r = chosen.r;
@@ -290,7 +297,7 @@ async function main() {
           const buf = Buffer.from(await (await politeFetch(r.fileUrl)).arrayBuffer());
           writeFileSync(src, buf);
         }
-        execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", src, "-af", FFMPEG_FILTER, "-ac", "1", "-ar", "24000", "-b:a", "64k", out]);
+        execFileSync("ffmpeg", ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-af", FFMPEG_FILTER, "-ac", "1", "-ar", "24000", "-b:a", "64k", out], { timeout: 60000 });
         ok = true;
         break;
       } catch (e) {

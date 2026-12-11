@@ -12,32 +12,35 @@ packs cover Pre-A1/A1 topics at most, and no level has been validated.
 
 ## 1. What each language has
 
-| Language | Code | Script | Dir | Variety taught | Words | Units | Grammar lessons | Sentence patterns | Conversations | Reading passages | Culture notes | Verb tables | Synthetic audio | Spoken varieties |
+| Language | Code | Script | Dir | Variety taught | Words | Units | Grammar lessons | Sentence patterns | Conversations | Reading passages | Culture notes | Verb tables | Recorded audio | Spoken varieties |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Arabic | `ar` | Arabic script | RTL | Modern Standard Arabic | 278 | 12 | 5 | 5 | 10 | 4 | 8 | 4 | 79 | Modern Standard, Egyptian, Levantine, Gulf (Khaleeji), Maghrebi (Darija), Iraqi, Sudanese |
+| Arabic | `ar` | Arabic script | RTL | Modern Standard Arabic | 278 | 12 | 5 | 5 | 10 | 4 | 8 | 4 | 79 synthetic | Modern Standard, Egyptian, Levantine, Gulf (Khaleeji), Maghrebi (Darija), Iraqi, Sudanese |
 | German | `de` | Latin alphabet | LTR | Standard German (Germany) | 277 | 13 | 5 | 5 | 10 | 4 | 10 | 12 | — | Germany, Austria, Switzerland |
 | Turkish | `tr` | Latin alphabet | LTR | Standard Turkish (Istanbul) | 277 | 12 | 5 | 5 | 10 | 4 | 8 | — | — | — |
-| Spanish | `es` | Latin alphabet | LTR | Spanish, with Spain's everyday vocabulary (coche) | 269 | 13 | 6 | 5 | 11 | 3 | 8 | 10 | 157 | Spain, Mexico, Argentina |
-| Korean | `ko` | Hangul | LTR | Standard Korean (Seoul) | 266 | 13 | 4 | 5 | 10 | 1 | 8 | 7 | 105 | — |
-| Urdu | `ur` | Perso-Arabic script (Nastaliq) | RTL | Urdu as spoken in Pakistan | 263 | 13 | 6 | 5 | 11 | 4 | 8 | 8 | — | Pakistan, India |
-| French | `fr` | Latin alphabet | LTR | French (France) | 261 | 13 | 6 | 5 | 11 | 2 | 8 | 8 | 143 | France, Québec |
-| Mandarin | `zh` | Simplified Chinese characters | LTR | Standard Mandarin (Putonghua) | 255 | 13 | 5 | 5 | 10 | 1 | 8 | 8 | 110 | Mainland, Taiwan |
-| Nigerian Pidgin | `pcm` | Latin alphabet | LTR | Nigerian Pidgin (Naijá) | 255 | 6 | 4 | 5 | 10 | 4 | 8 | — | 66 | — |
-| Hindi | `hi` | Devanagari | LTR | Standard Hindi | 254 | 12 | 6 | 5 | 10 | 4 | 8 | 5 | 79 | — |
-| Japanese | `ja` | Hiragana, katakana and kanji | LTR | Standard Japanese | 251 | 11 | 5 | 5 | 10 | 1 | 8 | 7 | 80 | — |
-| Indonesian | `id` | Latin alphabet | LTR | Standard Indonesian (Bahasa Indonesia) | 245 | 6 | 4 | 5 | 10 | 4 | 8 | — | 69 | — |
-| Punjabi | `pa` | Shahmukhi (Perso-Arabic script) | RTL | Punjabi (Pakistan), written in Shahmukhi | 245 | 6 | 4 | 5 | 10 | 4 | 8 | — | 80 | — |
+| Spanish | `es` | Latin alphabet | LTR | Spanish, with Spain's everyday vocabulary (coche) | 269 | 13 | 6 | 5 | 11 | 3 | 8 | 10 | 157 synthetic | Spain, Mexico, Argentina |
+| Korean | `ko` | Hangul | LTR | Standard Korean (Seoul) | 266 | 13 | 4 | 5 | 10 | 1 | 8 | 7 | 105 synthetic | — |
+| Urdu | `ur` | Perso-Arabic script (Nastaliq) | RTL | Urdu as spoken in Pakistan | 263 | 13 | 6 | 5 | 11 | 4 | 8 | 8 | 53 human | Pakistan, India |
+| French | `fr` | Latin alphabet | LTR | French (France) | 261 | 13 | 6 | 5 | 11 | 2 | 8 | 8 | 143 synthetic | France, Québec |
+| Mandarin | `zh` | Simplified Chinese characters | LTR | Standard Mandarin (Putonghua) | 255 | 13 | 5 | 5 | 10 | 1 | 8 | 8 | 110 synthetic | Mainland, Taiwan |
+| Nigerian Pidgin | `pcm` | Latin alphabet | LTR | Nigerian Pidgin (Naijá) | 255 | 6 | 4 | 5 | 10 | 4 | 8 | — | 66 synthetic | — |
+| Hindi | `hi` | Devanagari | LTR | Standard Hindi | 254 | 12 | 6 | 5 | 10 | 4 | 8 | 5 | 79 synthetic | — |
+| Japanese | `ja` | Hiragana, katakana and kanji | LTR | Standard Japanese | 251 | 11 | 5 | 5 | 10 | 1 | 8 | 7 | 80 synthetic | — |
+| Indonesian | `id` | Latin alphabet | LTR | Standard Indonesian (Bahasa Indonesia) | 245 | 6 | 4 | 5 | 10 | 4 | 8 | — | 69 synthetic | — |
+| Punjabi | `pa` | Shahmukhi (Perso-Arabic script) | RTL | Punjabi (Pakistan), written in Shahmukhi | 245 | 6 | 4 | 5 | 10 | 4 | 8 | — | 80 synthetic | — |
 | Persian | `fa` | Perso-Arabic script | RTL | Iranian Persian (Farsi), as spoken in Tehran | 240 | 8 | 5 | 5 | 10 | 0 | 8 | — | — | — |
 | Malayalam | `ml` | Malayalam script | LTR | Standard Malayalam | 237 | 8 | 4 | 5 | 10 | 0 | 8 | — | — | — |
 | Somali | `so` | Latin alphabet | LTR | Standard Somali | 237 | 8 | 4 | 5 | 10 | 0 | 8 | — | — | — |
 | Tagalog | `tl` | Latin alphabet | LTR | Tagalog (Filipino) | 234 | 8 | 4 | 5 | 10 | 0 | 8 | — | — | — |
 | Tamil | `ta` | Tamil script | LTR | Tamil, mainly spoken forms | 234 | 8 | 4 | 5 | 10 | 0 | 8 | — | — | — |
-| Bengali | `bn` | Bengali script | LTR | Standard colloquial Bengali (Bangla) | 232 | 10 | 4 | 5 | 10 | 1 | 8 | 5 | 88 | — |
+| Bengali | `bn` | Bengali script | LTR | Standard colloquial Bengali (Bangla) | 232 | 10 | 4 | 5 | 10 | 1 | 8 | 5 | 88 synthetic | — |
 | Vietnamese | `vi` | Latin alphabet | LTR | Vietnamese, Northern (Hanoi) standard | 228 | 8 | 0 | 5 | 6 | 0 | 8 | — | — | — |
 | Yoruba | `yo` | Latin alphabet | LTR | Standard Yoruba | 220 | 8 | 0 | 5 | 6 | 0 | 8 | — | — | — |
 
-Synthetic audio: pre-generated text-to-speech MP3s for the first words of a pack (`public/audio`).
-Every other line is spoken by the device's own voice, where it has one for the language.
+Recorded audio: MP3s in `public/audio`. *Synthetic* means pre-generated text-to-speech for the first words
+of a pack. *Human* means recordings by real speakers, credited word by word in the app (Settings → Credits).
+Every other line is spoken by the device's own voice, where it has one for the language. Urdu and Punjabi
+fall back to a Hindi voice when the device has none of their own (Urdu is then read from hand-checked
+Devanagari spellings, `src/audio/urduDevanagari.js`).
 Speaking practice uses the browser's speech recognition where available. It checks intelligibility
 against the expected text and is not a pronunciation assessment.
 
@@ -231,11 +234,10 @@ placed there.
 - **Known issues:**
   - thin units (<12 words): Greetings, Numbers 1-10, Weather & Nature
   - 10 of 12 journey exchanges use none of their unit's words
-  - no recorded audio: relies on the device's speech voice
 - **Content still to write or fix:**
   - Fill the thin units (under 12 words): Greetings, Numbers 1-10, Weather & Nature.
   - Re-place or rewrite the 10 journey conversations that use none of their own unit's words (the map now only claims them once practised, but the order is still not topical).
-  - Record audio with a speaker of the course's variety. Today it relies on the device's synthetic voice.
+  - Record the other 210 words, and the sentences, with a speaker of the variety (53 words have human recordings by Wikimedia Commons volunteers; the rest rely on the device's voice).
   - Have every lesson reviewed by a qualified speaker and a language teacher (none has been yet).
 
 ### French (`fr`) · Français
