@@ -246,7 +246,11 @@ console.log("\n=== the guide reacts in lessons ===");
       const skip = [...root.querySelectorAll("button")].find((x) => !x.disabled && /^(Skip|I can't listen now|Can't speak now|skip this one)/i.test((x.innerText || "").trim()));
       if (skip) { skip.click(); return "skip"; }
       return null;
-    }, [pack.vocab.map((v) => ({ lemma: v.lemma, translit: v.translit, en: v.translation || "" })), answered < 6]);
+    // v122: right until the guide has been pleased three times (not "for the
+    // first six questions"): Urdu words with recordings can now be asked by
+    // ear, which this harness answers wrong, and a run could see no right
+    // answer at all.
+    }, [pack.vocab.map((v) => ({ lemma: v.lemma, translit: v.translit, en: v.translation || "" })), seen.happy < 3 && answered < 12]);
     if (acted === "opt") answered++;
     await page.waitForTimeout(acted ? 260 : 600);
   }
@@ -372,7 +376,11 @@ console.log("\n=== if the face can't load ===");
 {
   // The drawing is its own chunk. Blocked (offline before it was fetched, or
   // a tab older than the deploy), Home must still work.
-  const ctx = await browser.newContext({ viewport: { width: 414, height: 860 } });
+  // v122: no service worker here. Once it controls the page it fetches the
+  // chunk itself, and Playwright's routes don't see a worker's requests, so
+  // the block below only sometimes held (it depended on how fast the worker
+  // took control).
+  const ctx = await browser.newContext({ viewport: { width: 414, height: 860 }, serviceWorkers: "block" });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
