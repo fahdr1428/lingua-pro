@@ -39,7 +39,8 @@ import { GuideMark } from "../ui/GuideMark.jsx";
 import { LANGUAGES } from "../data/registry.js";
 import { getCharacter, guideVoice } from "../data/characters.js";
 import { getStops, hasJourney, stopsReached } from "../data/journey.js";
-import { speak } from "../audio/tts.js";
+import { speak, recordingUrl } from "../audio/tts.js";
+import { CompareVoice } from "../ui/CompareVoice.jsx";
 import { sayCoach, cancelVoice, idle as voiceIdle, voiceSupported } from "../audio/voice.js";
 import { probeCoach, levelFor } from "../ai/coach.js";
 import { LiveConversation } from "../ui/LiveConversation.jsx";
@@ -313,7 +314,7 @@ function SpeakIntro({ lang, langCode, guide, micSupported, count, ready, onStart
         </p>
 
         <ul className="intro-points">
-          <li><b>You'll hear it back</b> after every go, so you can copy the rhythm.</li>
+          <li><b>You'll hear it back</b> after every go, so you can copy the rhythm. On a miss, record yourself and hear the two of you side by side.</li>
           <li><b>Nothing is graded harshly.</b> If a native speaker would understand you, that's a pass.</li>
           <li><b>Say it again</b> as many times as you like — that's the point.</li>
         </ul>
@@ -707,6 +708,16 @@ function InlineVerdict({ result, drill, lang, langCode, attempt, isLast, onRetry
           </svg>
         </button>
       </div>
+
+      {/* v123: on a miss, hear yourself next to the model — the loop that
+          actually fixes a sound. Not on a pass: that moves on by itself. */}
+      {!passed && (
+        <CompareVoice
+          guideName={getCharacter(langCode)?.name || "Model"}
+          playModel={() => speak(target.native, lang.ttsCode, { audioId: drill.audioId, ...guideVoice(langCode), translit: target.translit })}
+          modelUrl={recordingUrl(drill.audioId)}
+        />
+      )}
 
       <div className="vslim-actions">
         {passed ? (

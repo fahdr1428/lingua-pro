@@ -109,7 +109,8 @@
     "verify-course": "node scripts/verify-course.mjs",
     "verify-v121": "node scripts/verify-v121.mjs",
     "verify-urdu-audio": "node scripts/verify-urdu-audio.mjs",
-    "verify-urdu-studio": "node scripts/verify-urdu-studio.mjs"
+    "verify-urdu-studio": "node scripts/verify-urdu-studio.mjs",
+    "verify-compare-voice": "node scripts/verify-compare-voice.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

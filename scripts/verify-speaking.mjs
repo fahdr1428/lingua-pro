@@ -10,6 +10,8 @@
 //     good one that takes the learner to 12 says "Speaking level 3 · Build"
 //   · level 4 (Flow): a SENTENCE task shows only what the sentence means plus
 //     the key word; typing the sentence scores "Got it"
+//   · v123: the echo and the verdicts offer "Hear yourself" (record a take,
+//     hear it next to the model): this browser can't recognise, but can record
 //   · the speaking record is saved; the lesson reaches its results screen;
 //     nothing scrolls sideways at 360px; no page errors
 //
@@ -87,6 +89,12 @@ async function playLesson(code, passes) {
         log.echo++; echoIdx = step;
         const model = await page.locator("[data-testid=speak-model]").innerText();
         if (!pack.vocab.some((v) => model.includes(v.lemma))) fail(`${code}: echo shows no word from the pack: ${model.slice(0, 60)}`);
+        // v123: no recogniser here, but the browser can record: the echo
+        // offers "Hear yourself" rather than only "say it anyway".
+        await page.waitForSelector("[data-testid=compare-voice]", { timeout: 4000 }).catch(() => {});
+        if (!(await page.locator("[data-testid=compare-voice]").count()) || !/Record yourself/i.test(await page.locator("[data-testid=speak-on-trust]").innerText().catch(() => ""))) {
+          log.noCompare = (log.noCompare || 0) + 1;
+        }
         await page.getByRole("button", { name: "I said it" }).click();
       } else if (mode === "shadow") {
         log.shadow++;
@@ -124,6 +132,8 @@ async function playLesson(code, passes) {
           await page.waitForSelector("[data-testid=speak-verdict]", { timeout: 4000 }).catch(() => {});
           const verdict = await page.locator("[data-testid=speak-verdict]").innerText().catch(() => "");
           if (/Got it|Close/.test(verdict)) log.typedPasses++;
+          await page.waitForSelector("[data-testid=speak-verdict] [data-testid=compare-voice]", { timeout: 4000 }).catch(() => {});
+          if (!(await page.locator("[data-testid=speak-verdict] [data-testid=compare-voice]").count())) log.noVerdictCompare = (log.noVerdictCompare || 0) + 1;
           if (await page.locator("[data-testid=speak-levelup]").count()) log.levelUp = await page.locator("[data-testid=speak-levelup]").innerText();
           await page.getByRole("button", { name: "Continue" }).click();
         }
@@ -186,6 +196,11 @@ for (const code of CODES) {
   if (a.noTopBar) fail(`${code} L2: ${a.noTopBar} speaking steps had no ✕ or progress bar`);
   else ok("every speaking step keeps the lesson's ✕ and progress bar");
   if (a.errors.length) fail(`${code} L2: page errors: ${a.errors.slice(0, 2).join(" | ")}`);
+  // v123: Hear yourself, where speech can't be checked but can be recorded.
+  if (a.noCompare) fail(`${code} L2: ${a.noCompare} echo step(s) without "Hear yourself"`);
+  else if (a.echo) ok("the echo offers “Hear yourself” (this browser records, though it can't recognise)");
+  if (a.noVerdictCompare) fail(`${code} L2: ${a.noVerdictCompare} speaking verdict(s) without "Hear yourself"`);
+  else if (a.typedPasses) ok("and so does the verdict after a typed answer");
 
   // Level 4.
   const b = await playLesson(code, 30);

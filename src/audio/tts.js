@@ -53,6 +53,11 @@ function mp3Url(audioId) {
   return `/audio/${recordingFolder(audioId)}/${audioId}.mp3`;
 }
 
+/** v123: the URL of a word's recording, or null when it has none (for drawing its shape). */
+export function recordingUrl(audioId) {
+  return audioId && hasRecording(recordingFolder(audioId), audioId) ? mp3Url(audioId) : null;
+}
+
 /** Try to play a pre-generated MP3. Resolves true on success, false otherwise. */
 async function tryPlayMp3(langCode, audioId) {
   if (!audioId) return false;

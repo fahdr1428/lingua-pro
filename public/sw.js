@@ -67,7 +67,8 @@
 // activate, so this is also how a bad cache gets cleaned up in the field.
 // v121: new icons (dark, with a maskable safe zone) and manifest colours.
 // v122: the recording studio's pages are left to the network (see fetch).
-const VERSION = "v122";
+// v123: "Hear yourself" (record a take, hear it next to the model).
+const VERSION = "v123";
 const SHELL = `zaban-shell-${VERSION}`;
 
 // DELIBERATELY UNVERSIONED, and this is load-bearing — see "the stale tab

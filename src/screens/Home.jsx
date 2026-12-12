@@ -1025,7 +1025,8 @@ function DailyRing({ pct = 0, met = false, today = 0, goal = 0 }) {
           {met ? "✓" : today}
         </text>
       </svg>
-      <span className="daily-ring-cap">{met ? "goal met" : `of ${goal} XP`}</span>
+      {/* v123: "today" — beside an exam card, a bare "of 35 XP" read as the exam's score. */}
+      <span className="daily-ring-cap">{met ? "goal met" : <>of {goal} XP<br />today</>}</span>
     </div>
   );
 }

@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Button, Card, ProgressBar, Container, Icon } from "../ui/primitives.jsx";
 import { LANGUAGES, isNonLatinScript, scriptFont } from "../data/registry.js";
-import { speak, hasVoiceFor, hasAudioFor, stopSpeaking } from "../audio/tts.js";
+import { speak, hasVoiceFor, hasAudioFor, stopSpeaking, recordingUrl } from "../audio/tts.js";
 import { playCorrect, playWrong, playLessonComplete } from "../audio/sfx.js";
 import { EXERCISE, generateLesson, buildRecoveryRound, reshapeExercise } from "../engine/generator.js";
 import { recallHint } from "../engine/recall.js";
@@ -37,6 +37,11 @@ const ExchangeCard = React.lazy(() => guidedParts().then((m) => ({ default: m.Ex
 const ContextBubble = React.lazy(() => guidedParts().then((m) => ({ default: m.ContextBubble })));
 const PhaseStrip = React.lazy(() => guidedParts().then((m) => ({ default: m.PhaseStrip })));
 const ObjectiveResults = React.lazy(() => guidedParts().then((m) => ({ default: m.ObjectiveResults })));
+
+// v123: "Hear yourself" (record a take, hear it next to the model) appears
+// only after a speaking attempt, and this screen is in the first-load bundle,
+// so it arrives on first use.
+const CompareVoice = React.lazy(() => import("../ui/CompareVoice.jsx"));
 
 // Languages that don't use the Latin alphabet — for these, romanization is the
 // hero (so beginners can read it) and the native script is a smaller reference.
@@ -3084,6 +3089,22 @@ function SpeakMoment({ item, lang, langCode, isNonLatin, character, onDone, onSk
   // No microphone (or it was refused) on an imitation rung: say it aloud anyway.
   const typedFallbackOnly = imitation && (!micSupported || typing);
   const nativeFont = { fontFamily: scriptFont(lang.code, undefined) };
+  // v123: a browser that can't recognise speech can often still record it
+  // (Firefox, for one), and hearing yourself next to the model is the useful
+  // half of imitation anyway. Inlined rather than imported from
+  // selfRecord.js, which loads with "Hear yourself", not with the app.
+  const canRecord = typeof window !== "undefined" && typeof window.MediaRecorder === "function" && !!navigator?.mediaDevices?.getUserMedia;
+  const compare = (
+    <React.Suspense fallback={null}>
+      <CompareVoice
+        guideName={character?.name || "Model"}
+        playModel={() => (isSentence
+          ? speak(sentence.native, lang.ttsCode, { code: lang.code, translit: sentence.translit })
+          : speak(item.lemma, lang.ttsCode, { audioId: item.id, code: lang.code, translit: item.translit }))}
+        modelUrl={isSentence ? null : recordingUrl(item.id)}
+      />
+    </React.Suspense>
+  );
 
   const PlayButton = ({ label = "Listen" }) => (
     <button className="xchg-play" onClick={playModel} aria-label={label}>
@@ -3150,10 +3171,13 @@ function SpeakMoment({ item, lang, langCode, isNonLatin, character, onDone, onSk
         <div className="pad">
           {typedFallbackOnly ? (
             <div className="type-pad">
-              <div style={{ fontSize: 14, color: "var(--text-dim)", textAlign: "center", lineHeight: 1.5, marginBottom: 10 }}>
-                No microphone here — say it out loud anyway, then carry on. Your mouth learns it even when nobody's listening.
+              <div style={{ fontSize: 14, color: "var(--text-dim)", textAlign: "center", lineHeight: 1.5, marginBottom: 10 }} data-testid="speak-on-trust">
+                {canRecord
+                  ? "This browser can't check speech, so say it out loud, then carry on. Record yourself to hear how close you are."
+                  : "No microphone here — say it out loud anyway, then carry on. Your mouth learns it even when nobody's listening."}
               </div>
-              <button className="type-submit" onClick={() => onDone(null)}>I said it</button>
+              {canRecord && compare}
+              <button className="type-submit" onClick={() => onDone(null)} style={canRecord ? { marginTop: 12 } : undefined}>I said it</button>
               <button className="quiet-link" onClick={onSkip}>skip this one</button>
             </div>
           ) : !typing ? (
@@ -3218,6 +3242,8 @@ function SpeakMoment({ item, lang, langCode, isNonLatin, character, onDone, onSk
             </div>
             <PlayButton />
           </div>
+
+          {compare}
 
           {levelUp && (
             <div className="speak-levelup" role="status" data-testid="speak-levelup">
