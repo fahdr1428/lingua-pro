@@ -23,6 +23,7 @@
 //     typed into an answer box stays in the box.
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { loadPack } from "./lib/inventory.mjs";
 import { loadCourse } from "../src/engine/guided.js";
@@ -39,7 +40,7 @@ const ok = (m) => console.log("    ✓ " + m);
 const appSeed = (code, extra = {}) => ({
   onboarded: true, currentLanguage: code, tutorialSeen: true, dailyGoalXp: 35, totalXp: 60, streak: 1,
   soundEffects: false, sessionSize: 8, lessonsCompleted: { [code]: 1 }, scriptCourse: { [code]: { passed: true } },
-  consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: "2026-08-06" }, themeSettled: true, theme: "ink",
+  consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: LAST_UPDATED }, themeSettled: true, theme: "ink",
   ...extra,
 });
 const metCard = (now) => ({ reps: 1, lapses: 0, stability: 1, difficulty: 5, lastReview: now - 60000, nextReview: now + DAY, lastRating: 3, recalls: 0 });

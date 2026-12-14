@@ -68,7 +68,8 @@
 // v121: new icons (dark, with a maskable safe zone) and manifest colours.
 // v122: the recording studio's pages are left to the network (see fetch).
 // v123: "Hear yourself" (record a take, hear it next to the model).
-const VERSION = "v123";
+// v124: the policies name the operator (no more "not ready to publish").
+const VERSION = "v124";
 const SHELL = `zaban-shell-${VERSION}`;
 
 // DELIBERATELY UNVERSIONED, and this is load-bearing — see "the stale tab

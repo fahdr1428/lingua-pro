@@ -22,6 +22,7 @@
 //   node scripts/verify-rush.mjs
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 
@@ -53,7 +54,7 @@ for (const code of CODES) {
     localStorage.setItem("lingua:app", JSON.stringify({
       onboarded: true, currentLanguage: c, tutorialSeen: true, totalXp: 100, streak: 1, soundEffects: false,
       lessonsCompleted: { [c]: 5 }, scriptCourse: { [c]: { passed: true } },
-      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: "2026-08-06" },
+      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED },
     }));
     localStorage.setItem("lingua:progress", JSON.stringify({ [c]: p }));
   }, [code, progress]);

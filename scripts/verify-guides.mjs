@@ -26,6 +26,7 @@
 //   REDUCED MOTION — the blink stops.
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { LANGUAGES } from "../src/data/registry.js";
 import { CHARACTERS, getCelebration } from "../src/data/characters.js";
@@ -40,7 +41,7 @@ const fail = (m) => { console.log("    ✗ " + m); problems.push(m); };
 const ok = (m) => console.log("    ✓ " + m);
 const expect = (cond, good, bad) => (cond ? ok(good) : fail(bad));
 
-const consent = { terms: true, ageConfirmed: 13, at: 1, policyVersion: "2026-08-06" };
+const consent = { terms: true, ageConfirmed: 13, at: 1, policyVersion: LAST_UPDATED };
 const appSeed = (code, extra = {}) => ({
   onboarded: true, currentLanguage: code, tutorialSeen: true, dailyGoalXp: 35, soundEffects: false,
   sessionSize: 8, consent, themeSettled: true, theme: "ink", scriptCourse: { [code]: { passed: true } },

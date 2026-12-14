@@ -27,6 +27,7 @@
 //   node scripts/verify-every-screen.mjs            # ONLY=ur,ar  SCREENS=grammar
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -70,7 +71,7 @@ const seedApp = (code, theme) => ({
   chaptersPassed: {}, sentenceDropsDone: { [code]: 2 }, lastCheckpointAt: {}, testedOut: {},
   momentDone: {}, planVisited: {}, passagesRead: {}, userName: "Sam",
   lastStudyDate: new Date().toISOString().slice(0, 10),
-  consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: "2026-08-06" },
+  consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED },
   aiConsent: { accepted: true, at: 0, ageConfirmed: 16, version: 1 },
 });
 

@@ -13,10 +13,10 @@
 // false privacy claim is worse than no policy at all, because it is a statement
 // to users and regulators that can be held against you.
 //
-// PLACEHOLDERS in ALL CAPS must be filled in before publication. They are things
-// only the operator knows: the legal entity, the contact address, the
-// jurisdiction. They are deliberately obvious rather than plausible-looking
-// defaults, so they cannot ship unnoticed.
+// PLACEHOLDERS in [BRACKETS] must be filled in before publication. They are
+// things only the operator knows. v124: filled in (basics.js OPERATOR): an
+// individual in the UK, contactable by email, English law. No postal address,
+// by the operator's choice; the texts below leave it out while it's empty.
 // =============================================================================
 
 // The dates, ages and operator placeholders live in basics.js so the first
@@ -84,6 +84,13 @@ export const PRIVACY = {
   summary: "Your progress stays on your device. Two things leave it, and only when you use those features.",
   sections: [
     {
+      heading: "Who runs Zaban",
+      body: [
+        "Zaban is run by " + OPERATOR.entity + ", an individual based in the United Kingdom. For data protection law, " + OPERATOR.entity + " is the controller of the little personal data this app handles.",
+        "Contact: " + OPERATOR.contactEmail + ".",
+      ],
+    },
+    {
       heading: "What we store, and where",
       body: [
         "Your progress — the words you have learned, your review schedule, streak, settings, fluency record and mission results — is stored in your browser's local storage on your own device.",
@@ -96,7 +103,9 @@ export const PRIVACY = {
       body: [
         "1. CONVERSATION TEXT, when you use the AI conversation features. See the AI disclosure for exactly what is included. It goes to our server and to Anthropic, which processes it to generate a reply. We do not store conversation content on our server beyond the moment it takes to answer.",
       "1b. TEXT YOU PASTE INTO “DECODE”, when you ask us to break down a piece of real writing. It goes the same way — to our server and to Anthropic — and comes back as a breakdown. We do not store it. Please note this is often a message written by somebody else, who has not agreed to anything: only paste what you are comfortable sending. Words you choose to save are kept on your device along with a short fragment of the sentence they came from, so you can see the context later; that fragment is included in your export and destroyed when you delete your data.",
-        "2. MICROPHONE AUDIO, when you use a speaking exercise — but not to us. Speech recognition is performed by your browser. In Chrome and Chromium-based browsers this means the audio is sent to Google's speech service and a transcript is returned. In Safari it may be handled on the device or by Apple, depending on your device and language. This app never receives, stores or transmits your audio; your browser vendor does, under their privacy policy. If you would rather not, every speaking exercise can be answered by typing instead, and it is graded identically.",
+        "2. MICROPHONE AUDIO, when you use a speaking exercise — but not to us. Speech recognition is performed by your browser. In Chrome and Chromium-based browsers this means the audio is sent to Google's speech service and a transcript is returned. In Safari it may be handled on the device or by Apple, depending on your device and language. This app never sends your audio to us or stores it; your browser vendor receives it for recognition, under their privacy policy. If you would rather not, every speaking exercise can be answered by typing instead, and it is graded identically.",
+        "“Hear yourself” is different: when you tap Record yourself, the app records your voice so it can play it back next to the model. That recording is made and kept only in your device's memory, is never uploaded or saved, and is discarded when you leave that screen.",
+        "The Urdu recording studio (a separate page for volunteers who record words for the app) keeps your recordings on your device until you download them. They reach us only if you send us that file yourself. If you do, your recordings are used in the app and your name appears in its credits, as that page asks you to agree.",
       ],
     },
     {
@@ -111,7 +120,7 @@ export const PRIVACY = {
       body: [
         "Anthropic (AI model provider) — receives conversation text as described above, when you use those features.",
         "Your browser vendor (Google, Apple or other) — receives microphone audio when you use speech recognition, and may receive text when using a network text-to-speech voice.",
-        "Our hosting provider — serves the application files and processes server logs, which typically include IP addresses, in the ordinary course of running a website.",
+        "Our hosting provider, Vercel — serves the application files and processes server logs, which typically include IP addresses, in the ordinary course of running a website.",
       ],
     },
     {
@@ -119,14 +128,14 @@ export const PRIVACY = {
       body: [
         "Because your data is on your own device, you already hold it. Settings has an Export button that downloads everything the app holds about you as a file, and a Delete button that erases all of it permanently.",
         "If you are in the UK, EU or another region with data protection law, you have rights of access, rectification, erasure, restriction, objection and portability. For the data on your device, Export and Delete give you those directly and immediately. For anything else, contact us at " + OPERATOR.contactEmail + ".",
-        "You also have the right to complain to your data protection authority.",
+        "You also have the right to complain to a data protection authority. In the UK that is the Information Commissioner's Office (ico.org.uk); elsewhere, it is the authority where you live.",
       ],
     },
     {
       heading: "Children",
       body: [
         "This app is not directed at children under 13, and the AI conversation features are not available to anyone who tells us they are under 16.",
-        "We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, contact us and we will act on it.",
+        "We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, contact us at " + OPERATOR.contactEmail + " and we will act on it.",
       ],
     },
     {
@@ -189,9 +198,9 @@ export const TERMS = {
     {
       heading: "Contact and governing law",
       body: [
-        "Operator: " + OPERATOR.entity + ", " + OPERATOR.address + ".",
+        "Operator: " + OPERATOR.entity + (OPERATOR.address ? ", " + OPERATOR.address : "") + ".",
         "Contact: " + OPERATOR.contactEmail + ".",
-        "Governed by the laws of " + OPERATOR.jurisdiction + ".",
+        "These terms are governed by the laws of " + OPERATOR.jurisdiction + ". If you live somewhere else, nothing here takes away the protections the law where you live gives you.",
       ],
     },
   ],

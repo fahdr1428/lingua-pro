@@ -17,6 +17,7 @@
 //     lesson; a learner with no misses sees the empty state.
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { loadPack } from "./lib/inventory.mjs";
 import { loadCourse, buildGuidedSession } from "../src/engine/guided.js";
@@ -36,7 +37,7 @@ const ok = (m) => console.log("    ✓ " + m);
 const seed = (code) => ({
   onboarded: true, currentLanguage: code, tutorialSeen: true, dailyGoalXp: 35, totalXp: 120, streak: 2,
   soundEffects: false, sessionSize: 8, lessonsCompleted: { [code]: 1 }, scriptCourse: { [code]: { passed: true } },
-  consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: "2026-08-06" }, themeSettled: true, theme: "ink",
+  consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: LAST_UPDATED }, themeSettled: true, theme: "ink",
 });
 
 async function open(browser, code, stack, width = 414) {

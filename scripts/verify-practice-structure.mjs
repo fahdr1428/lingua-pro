@@ -23,6 +23,7 @@
 //   node scripts/verify-practice-structure.mjs
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { mergeExamples } from "../src/data/extraExamples.js";
@@ -60,7 +61,7 @@ async function setup(code, { known, passes = 4, extra = {} }) {
       onboarded: true, currentLanguage: c, tutorialSeen: true, totalXp: 100, streak: 1, soundEffects: false,
       lessonsCompleted: { [c]: 6 }, scriptCourse: { [c]: { passed: true } }, sessionSize: 6, learningGoal: { [c]: "basics" },
       speaking: { [c]: { passes: n, attempts: n } },
-      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: "2026-08-06" }, ...ex,
+      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED }, ...ex,
     }));
     localStorage.setItem("lingua:progress", JSON.stringify({ [c]: p }));
   }, [code, progress, passes, extra]);

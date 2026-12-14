@@ -26,6 +26,7 @@
 // =============================================================================
 
 import { chromium } from "playwright";
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { DAILY_GOALS } from "../src/engine/dailyGoal.js";
 import { EXPORT_VERSION } from "../src/legal/exportData.js";
 import { loadPack } from "./lib/inventory.mjs";
@@ -40,7 +41,7 @@ const fail = (m) => { console.log("    ✗ " + m); problems.push(m); };
 const ok = (m) => console.log("    ✓ " + m);
 const expect = (cond, good, bad) => (cond ? ok(good) : fail(bad));
 
-const consent = { terms: true, ageConfirmed: 13, at: 1, policyVersion: "2026-08-06" };
+const consent = { terms: true, ageConfirmed: 13, at: 1, policyVersion: LAST_UPDATED };
 const appSeed = (code, extra = {}) => ({
   onboarded: true, currentLanguage: code, tutorialSeen: true, dailyGoalXp: 35, totalXp: 0, streak: 0,
   soundEffects: false, sessionSize: 8, consent, themeSettled: true, theme: "ink", ...extra,

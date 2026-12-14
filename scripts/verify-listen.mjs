@@ -22,6 +22,7 @@
 //   node scripts/verify-listen.mjs
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE || "http://127.0.0.1:4173";
@@ -35,7 +36,7 @@ const seed = (code) => ({
   lastCheckpointAt: {}, testedOut: {}, momentDone: {}, planVisited: {},
   passagesRead: {}, userName: "", soundEffects: false,
   lastStudyDate: new Date().toISOString().slice(0, 10),
-  consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: "2026-08-06" },
+  consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED },
   aiConsent: { accepted: true, at: 0, ageConfirmed: 16, version: 1 },
 });
 

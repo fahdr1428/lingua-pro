@@ -25,6 +25,7 @@
 //   node scripts/verify-speaking.mjs
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { mergeExamples } from "../src/data/extraExamples.js";
@@ -59,7 +60,7 @@ async function playLesson(code, passes) {
       lessonsCompleted: { [c]: 6 }, scriptCourse: { [c]: { passed: true } }, sessionSize: 6,
       speaking: { [c]: { passes: n, attempts: n } },
       disabledExercises: ["match_pairs", "odd_one_out", "build_sentence", "tap_words", "letter_scramble", "type_translation", "listen_pick", "conjugate", "conjugate_tense", "true_false", "complete_sentence"],
-      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: "2026-08-06" },
+      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED },
     }));
     localStorage.setItem("lingua:progress", JSON.stringify({ [c]: p }));
   }, [code, progress, passes]);

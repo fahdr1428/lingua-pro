@@ -20,6 +20,7 @@
 //   node scripts/verify-compare-voice.mjs
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { hasRecording } from "../src/data/audioIndex.js";
@@ -36,7 +37,7 @@ const DAY = 86400000, now = Date.now();
 const progress = Object.fromEntries(recorded.map((v) => [v.id, { difficulty: 5, stability: 3, reps: 2, lapses: 0, lastReview: now - 2 * DAY, nextReview: now + DAY, lastRating: 3 }]));
 const app = {
   onboarded: true, currentLanguage: "ur", tutorialSeen: true, dailyGoalXp: 35, goalAsked: true, soundEffects: false, sessionSize: 8,
-  theme: "ink", themeSettled: true, consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: "2026-08-06" },
+  theme: "ink", themeSettled: true, consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: LAST_UPDATED },
 };
 
 const init = () => {

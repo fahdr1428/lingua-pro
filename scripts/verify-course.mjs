@@ -28,6 +28,7 @@
 // =============================================================================
 
 import { chromium } from "playwright";
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { readFileSync, existsSync } from "node:fs";
 import { LANGUAGES } from "../src/data/registry.js";
 import { measure } from "./lib/inventory.mjs";
@@ -48,7 +49,7 @@ function appState(code, extra = {}) {
     onboarded: true, currentLanguage: code, tutorialSeen: true, soundEffects: false,
     lessonsCompleted: { [code]: 0 }, scriptCourse: { [code]: { passed: true } }, sessionSize: 6,
     metCharacters: [code], userName: "Sam", sessions: [],
-    consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: "2026-08-06" },
+    consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED },
     ...extra,
   };
 }

@@ -21,6 +21,7 @@
 //     (cream + themeSettled), stay as chosen.
 // =============================================================================
 
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { chromium } from "playwright";
 const { THEMES } = await import("../src/ui/themes.js");
 
@@ -31,7 +32,7 @@ const learner = (extra) => ({
   onboarded: true, currentLanguage: "ur", tutorialSeen: true, dailyGoalXp: 35,
   totalXp: 900, streak: 11, sessionSize: 10, soundEffects: false,
   lessonsCompleted: { ur: 6 }, scriptCourse: { ur: { passed: true } },
-  consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: "2026-08-06" },
+  consent: { terms: true, ageConfirmed: 13, at: 1, policyVersion: LAST_UPDATED },
   userName: "Rafi",
   ...extra,
 });

@@ -19,6 +19,7 @@
 // =============================================================================
 
 import { chromium } from "playwright";
+import { LAST_UPDATED } from "../src/legal/basics.js";
 import { WORDS } from "../src/audio/urduDevanagari.js";
 import { toDevanagari } from "../src/audio/romanise.js";
 import { loadPack } from "./lib/inventory.mjs";
@@ -46,7 +47,7 @@ const speechStub = () => {
   });
 };
 
-const consent = { terms: true, ageConfirmed: 13, at: 1, policyVersion: "2026-08-06" };
+const consent = { terms: true, ageConfirmed: 13, at: 1, policyVersion: LAST_UPDATED };
 const app = { onboarded: true, currentLanguage: "ur", tutorialSeen: true, dailyGoalXp: 35, goalAsked: true, soundEffects: false, sessionSize: 8, consent, themeSettled: true, theme: "ink" };
 const pack = loadPack("ur");
 const course = await loadCourse(pack);

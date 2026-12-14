@@ -237,11 +237,16 @@ probably not enough: reviewers expect reports to reach the operator. See blocker
 
 ### 🔴 Blockers
 
-1. **Fill in the operator placeholders** in `src/legal/policies.js` — legal
-   entity, contact email, postal address, jurisdiction. They render as literal
-   `[LEGAL ENTITY NAME]` text, and the Legal screen shows a red "Not ready to
-   publish" banner while any remain, in the app and at onboarding. That banner is
-   the tripwire; don't remove it, fill the values in.
+1. ~~**Fill in the operator placeholders**~~ **Done in v124** —
+   `src/legal/basics.js` `OPERATOR`: Fahd Raza, an individual in the UK,
+   contactable at fahudraza@gmail.com; the terms are governed by the laws of
+   England and Wales. No postal address is published, by the operator's choice:
+   email meets UK GDPR's "contact details" for a free app run by one person, but
+   some regimes expect an address for commercial services (Germany's Impressum,
+   for one), so revisit this if the app starts charging or targets them. The
+   "Not ready to publish" banner is still the tripwire: it comes back if any
+   value is set to a `[PLACEHOLDER]` again. The privacy policy also now names the
+   ICO and Vercel, and says what "Hear yourself" and the recording studio record.
 2. **Have a lawyer read the policies.** They're accurate about the product — I
    checked every factual claim against the source, which is more than a template
    gives you — but accurate is not the same as sufficient for your jurisdiction
