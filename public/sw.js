@@ -68,7 +68,8 @@
 // v121: new icons (dark, with a maskable safe zone) and manifest colours.
 // v122: the recording studio's pages are left to the network (see fetch).
 // v123: "Hear yourself" (record a take, hear it next to the model).
-// v124: the policies name the operator (no more "not ready to publish").
+// v124: the policies name the operator (no more "not ready to publish"), and
+// every chunk a first visit loads is kept for offline (src/offline.js).
 const VERSION = "v124";
 const SHELL = `zaban-shell-${VERSION}`;
 

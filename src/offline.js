@@ -54,16 +54,35 @@ export function registerServiceWorker() {
   // (see CACHE_LOADED in public/sw.js). On a first visit that is the language
   // pack and everything else fetched before the worker took control, which it
   // would otherwise never see.
-  const handOver = () => {
-    try {
-      const urls = performance.getEntriesByType("resource")
-        .map((e) => e.name)
-        .filter((u) => u.startsWith(location.origin + "/assets/"));
-      if (urls.length) navigator.serviceWorker.controller?.postMessage({ type: "CACHE_LOADED", urls });
-    } catch { /* nothing to hand over */ }
+  //
+  // v124: noted as each file FINISHES loading, not read once at takeover — a
+  // chunk mid-download then was in neither list and was never cached (2 of 8
+  // first visits lost a lesson chunk offline).
+  const pending = new Set();
+  let timer = 0;
+  const flush = () => {
+    timer = 0;
+    const worker = navigator.serviceWorker.controller;
+    if (!worker || !pending.size) return;
+    try { worker.postMessage({ type: "CACHE_LOADED", urls: [...pending] }); pending.clear(); } catch { /* next batch */ }
   };
-  navigator.serviceWorker.addEventListener("controllerchange", handOver);
-  if (navigator.serviceWorker.controller) window.addEventListener("load", () => setTimeout(handOver, 3000));
+  const note = (entries) => {
+    for (const e of entries) {
+      if (typeof e?.name === "string" && e.name.startsWith(location.origin + "/assets/")) pending.add(e.name);
+    }
+    if (pending.size && navigator.serviceWorker.controller && !timer) timer = setTimeout(flush, 400);
+  };
+  try {
+    // buffered: true also delivers everything that loaded before this line ran.
+    new PerformanceObserver((list) => note(list.getEntries())).observe({ type: "resource", buffered: true });
+  } catch {
+    // No observer on this browser: the old one-off snapshot, better than nothing.
+    window.addEventListener("load", () => setTimeout(() => note(performance.getEntriesByType("resource")), 3000));
+  }
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    note(performance.getEntriesByType("resource"));
+    flush();
+  });
 }
 
 /** Is this build cached well enough to open without a connection? */

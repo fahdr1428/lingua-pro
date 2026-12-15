@@ -56,15 +56,15 @@ async function setup(code, { known, passes = 4, extra = {} }) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(BASE);
-  await page.evaluate(([c, p, n, ex]) => {
+  await page.evaluate(([c, p, n, ex, pv]) => {
     localStorage.setItem("lingua:app", JSON.stringify({
       onboarded: true, currentLanguage: c, tutorialSeen: true, totalXp: 100, streak: 1, soundEffects: false,
       lessonsCompleted: { [c]: 6 }, scriptCourse: { [c]: { passed: true } }, sessionSize: 6, learningGoal: { [c]: "basics" },
       speaking: { [c]: { passes: n, attempts: n } },
-      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED }, ...ex,
+      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: pv }, ...ex,
     }));
     localStorage.setItem("lingua:progress", JSON.stringify({ [c]: p }));
-  }, [code, progress, passes, extra]);
+  }, [code, progress, passes, extra, LAST_UPDATED]);
   await page.reload();
   await page.waitForTimeout(1300);
   return { pack, ctx, page, errors };

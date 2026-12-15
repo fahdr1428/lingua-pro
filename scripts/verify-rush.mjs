@@ -50,14 +50,14 @@ for (const code of CODES) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => fail(`page error: ${e.message}`));
   await page.goto(BASE);
-  await page.evaluate(([c, p]) => {
+  await page.evaluate(([c, p, pv]) => {
     localStorage.setItem("lingua:app", JSON.stringify({
       onboarded: true, currentLanguage: c, tutorialSeen: true, totalXp: 100, streak: 1, soundEffects: false,
       lessonsCompleted: { [c]: 5 }, scriptCourse: { [c]: { passed: true } },
-      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED },
+      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: pv },
     }));
     localStorage.setItem("lingua:progress", JSON.stringify({ [c]: p }));
-  }, [code, progress]);
+  }, [code, progress, LAST_UPDATED]);
 
   const open = async (params) => {
     await page.evaluate((prm) => sessionStorage.setItem("lingua:nav", JSON.stringify({ stack: [{ screen: "home" }, { screen: "rush", params: prm }], index: 0 })), params);

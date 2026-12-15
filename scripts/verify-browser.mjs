@@ -666,8 +666,12 @@ async function runOnboardingGate() {
   check("the privacy policy is readable during onboarding", /local storage/i.test(privacy));
   check("it admits the browser sends microphone audio to its vendor",
     /Google's speech service/i.test(privacy), privacy.slice(0, 160));
-  check("a dev build warns that the policies are unfinished",
-    (await page.locator(".legal-warn").count()) > 0);
+  // v124: the operator is named, so the "unfinished draft" warning is gone and
+  // the policy says who runs the app and how to reach them.
+  check("the policies no longer carry the unfinished-draft warning",
+    (await page.locator(".legal-warn").count()) === 0);
+  check("the privacy policy names who runs the app and how to reach them",
+    /Fahd Raza/.test(privacy) && /fahudraza@gmail\.com/.test(privacy), privacy.slice(0, 200));
 
   await page.locator(".speak-close").click();
   await page.waitForTimeout(400);

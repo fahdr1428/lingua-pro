@@ -91,6 +91,28 @@ const cached = await page.evaluate(async () => {
 check("the app shell is cached", Object.keys(cached).some((k) => k.startsWith("zaban-shell")), JSON.stringify(cached));
 check("the build assets are cached", Object.keys(cached).some((k) => k.startsWith("zaban-assets")), JSON.stringify(cached));
 
+// v124: EVERY file the page loaded on this visit, not just "some". Chunks that
+// were still downloading when the worker took control used to be lost — in 2
+// of 8 first visits a lesson chunk was missing ten seconds later, and the
+// lesson below then failed offline one run in three. 15s is far longer than
+// the handover takes; a file missing after it is never going to arrive.
+const notCached = await page.waitForFunction(async () => {
+  const loaded = [...new Set(performance.getEntriesByType("resource")
+    .map((e) => new URL(e.name).pathname).filter((p) => p.startsWith("/assets/")))];
+  const name = (await caches.keys()).find((k) => k.startsWith("zaban-assets"));
+  if (!name) return false;
+  const have = new Set((await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname));
+  const missing = loaded.filter((p) => !have.has(p));
+  return missing.length === 0 ? [] : false;
+}, null, { timeout: 15000, polling: 250 }).then(() => []).catch(async () => page.evaluate(async () => {
+  const loaded = [...new Set(performance.getEntriesByType("resource")
+    .map((e) => new URL(e.name).pathname).filter((p) => p.startsWith("/assets/")))];
+  const name = (await caches.keys()).find((k) => k.startsWith("zaban-assets"));
+  const have = new Set(name ? (await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname) : []);
+  return loaded.filter((p) => !have.has(p));
+}));
+check("every file this visit loaded is kept for offline", notCached.length === 0, JSON.stringify(notCached));
+
 // Play a little audio so the audio cache has something in it.
 await page.evaluate(() => fetch("/audio/ur/ur_0001.mp3").catch(() => {}));
 await page.waitForTimeout(600);

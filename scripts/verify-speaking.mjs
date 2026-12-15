@@ -54,16 +54,16 @@ async function playLesson(code, passes) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(BASE);
-  await page.evaluate(([c, p, n]) => {
+  await page.evaluate(([c, p, n, pv]) => {
     localStorage.setItem("lingua:app", JSON.stringify({
       onboarded: true, currentLanguage: c, tutorialSeen: true, totalXp: 100, streak: 1, soundEffects: false,
       lessonsCompleted: { [c]: 6 }, scriptCourse: { [c]: { passed: true } }, sessionSize: 6,
       speaking: { [c]: { passes: n, attempts: n } },
       disabledExercises: ["match_pairs", "odd_one_out", "build_sentence", "tap_words", "letter_scramble", "type_translation", "listen_pick", "conjugate", "conjugate_tense", "true_false", "complete_sentence"],
-      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: LAST_UPDATED },
+      consent: { terms: true, ageConfirmed: 13, at: 0, policyVersion: pv },
     }));
     localStorage.setItem("lingua:progress", JSON.stringify({ [c]: p }));
-  }, [code, progress, passes]);
+  }, [code, progress, passes, LAST_UPDATED]);
   await page.evaluate(() => sessionStorage.setItem("lingua:nav", JSON.stringify({ stack: [{ screen: "home" }, { screen: "lesson", params: { mode: "smart" } }], index: 0 })));
   await page.reload();
   await page.waitForTimeout(800);
